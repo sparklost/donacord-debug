@@ -1,5 +1,5 @@
 syntax = "proto3";
-package endcord.user_frecency.v1;
+package donacord.user_frecency.v1;
 
 message UserFrecency {
   // gifs

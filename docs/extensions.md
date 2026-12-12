@@ -1,24 +1,24 @@
 ## Installing extensions
-You can search extensions either on github with **[endcord-extension topic](https://github.com/topics/endcord-extension)**, or using endcord `search_extensions` command.  
-Extensions are installed in `Extensions` directory located in endcord config directory.  
-Installation can be done by simply git cloning extension repo into the extensions directory or by running `endcord -i [url]`.  
+You can search extensions either on github with **[donacord-extension topic](https://github.com/topics/donacord-extension)**, or using donacord `search_extensions` command.  
+Extensions are installed in `Extensions` directory located in donacord config directory.  
+Installation can be done by simply git cloning extension repo into the extensions directory or by running `donacord -i [url]`.  
 Note that if youre installing manually, if extension has `setup.py`, it has to be manually executed, like `python setup.py`.  
 There is also client command available: `install_extension [url]`. Running it without url will update all installed extensions.  
 Instead `url` can also be used `repo_owner/repo_name` which assumes github.  
 Extension loading can be toggled in config and is ON by default.  
 During loading process some extensions may fail to load or are invalid, check log for more info.  
-If extension is built for different version of endcord, there is a chance it may misbehave or even cause a crash. But that should be rare.  
+If extension is built for different version of donacord, there is a chance it may misbehave or even cause a crash. But that should be rare.  
 Extensions can be used to steal your token! See [Checking Extensions](#checking-extensions) for some red flags.  
 
 
 ## Disclaimer
 > [!WARNING]
 > Using third-party client is against Discord's Terms of Service and may cause your account to be banned!  
-> **Use endcord and/or this extension at your own risk!**  
+> **Use donacord and/or this extension at your own risk!**  
 > Depending on extension content it may increase risk or even cause your account to be banned.  
 > Extensions can be used to steal your token! See [Checking Extensions](#checking-extensions) for some red flags.  
 > Extensions may be used for harmful or unintended purposes.  
-> **Endcord developer is not responsible for any misuse or for actions taken by users.**  
+> **Donacord developer is not responsible for any misuse or for actions taken by users.**  
 
 
 ## Misc useful information when installing and writing extensions
@@ -28,16 +28,16 @@ Extensions are loaded in alphanumeric order, and in some cases it can matter bec
 
 ### Settings
 Extensions can access settings loaded from main settings - `config.ini` in config directory.  
-Extensions settings must always be in form: `ext_extension_name_setting_name` - starts with `ext_`, followed by lowercase extension name and then custom setting name. Extension name should be same as repo name, use underscore instead dash, and remove prefixed "endcord".  
+Extensions settings must always be in form: `ext_extension_name_setting_name` - starts with `ext_`, followed by lowercase extension name and then custom setting name. Extension name should be same as repo name, use underscore instead dash, and remove prefixed "donacord".  
 Settings can be accessed in extension as `app.settings` in extensions `__init__`, it is a dict so do `app.settings.get("ext_extension_name_setting_name", "default_value")`.  
 
 ### Forced build-time disable
 Extensions are enabled by default, and can be toggled in settings.  
-But extension can modify almost everything in endcord, and can even access all the tokens, allowing malicious extensions to steal tokens.  
-To prevent extension injection (malware can modify endcord config to enable extensions and inject extension in extensions directory) - which is very unlikely, there is build script option: `--disable-extensions` which disables extension loading in the code itself, overriding config.  
+But extension can modify almost everything in donacord, and can even access all the tokens, allowing malicious extensions to steal tokens.  
+To prevent extension injection (malware can modify donacord config to enable extensions and inject extension in extensions directory) - which is very unlikely, there is build script option: `--disable-extensions` which disables extension loading in the code itself, overriding config.  
 
 ### Extension search and publishing
-It is recommended to use `endcord-extension` tag on github and other git hosting services for easier extension search. Repo name should be prefixed with `endcord` eg. `endcord-your-extension-name`.  
+It is recommended to use `donacord-extension` tag on github and other git hosting services for easier extension search. Repo name should be prefixed with `donacord` eg. `donacord-your-extension-name`.  
 
 ### Logging
 Extensions can add log entries at any level and will have their name in the module name section of log entry.  
@@ -46,12 +46,12 @@ First `imprt logging`. Then add this at global part of the code: `logger = loggi
 Now to add an `info` level log entry anywhere in the code: `logger.info("Text to be logged")`. Or use any other of the log levels from `logging` library.  
 
 ### Importing modules and accessing files
-To import any endcord module simply do `from endcord import endcord_module`.  
+To import any donacord module simply do `from donacord import donacord_module`.  
 To import other modules just do `import module`, extension directory is temporarily added to sys.path.  
 To access files from extension directory: `file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "file.json")`.  
 
 ### Extension updates
-Only extensions published on github can be updated with endcord built-in system.  
+Only extensions published on github can be updated with donacord built-in system.  
 To publish new update, simply create new release named with version number.  
 
 
@@ -66,18 +66,18 @@ If extension is a git repo, then main `.py` file will have same name as repo, an
 ### Main extension file structure
 Main extension file has some requirements that must be followed otherwise extension will be flagged as invalid and not loaded.  
 These requirements are:
-- Extension metadata at the global space of the file, in form of constants: `EXT_NAME`, `EXT_VERSION`, `EXT_ENDCORD_VERSION`, `EXT_DESCRIPTION` and `EXT_SOURCE` (url to the source code). They should all be strings and not empty.
+- Extension metadata at the global space of the file, in form of constants: `EXT_NAME`, `EXT_VERSION`, `EXT_DONACORD_VERSION`, `EXT_DESCRIPTION` and `EXT_SOURCE` (url to the source code). They should all be strings and not empty.
 - `Extension` class.
-- `Extension` class must contain `__init__` method that takes one argument - `app` which is entire endcord app class. it is recommended to keep `app` as `self.app` so other methods can access anything from app class later.
+- `Extension` class must contain `__init__` method that takes one argument - `app` which is entire donacord app class. it is recommended to keep `app` as `self.app` so other methods can access anything from app class later.
 
 ### Extension access points and methods
-Extension can contain specifically named methods. These methods are then detected by endcord app class and executed at specific points in the endcord own code.  
+Extension can contain specifically named methods. These methods are then detected by donacord app class and executed at specific points in the donacord own code.  
 Methods take and return no arguments unless specified.  
 Some methods will accept one or more arguments, and same number of variables must be returned by that method (or None to do it automatically), which allows for modification of these variables.  
 Arguments are chained between extensions having same named method, extensions are executed in alphabetical order.  
-Method names can be searched in `./endcord/app.py` code to see where they are executed.  
+Method names can be searched in `./donacord/app.py` code to see where they are executed.  
 
-### List of extension access points names and their locations in endcord code:
+### List of extension access points names and their locations in donacord code:
 - `__init__` - at the end of app class init
 - `on_main_start` - just before main loop starts
 - `on_main_loop` - first in main loop
@@ -158,11 +158,11 @@ First valid early loaded extension to return auth will be used in profile manage
 
 
 ## Modifying existing code
-Existing code in endcord `app` class can be modified, by replacing `app` class methods with custom methods.  
-But be warned: replacing method like this will also replace any updates made to it in new endcord version, so extension muss be updated accordingly.  
+Existing code in donacord `app` class can be modified, by replacing `app` class methods with custom methods.  
+But be warned: replacing method like this will also replace any updates made to it in new donacord version, so extension muss be updated accordingly.  
 To do this:
 1. Define a custom named method in extension class.
-2. Copy code from that method in endcord app class to this extension method.
+2. Copy code from that method in donacord app class to this extension method.
 3. Replace all `self`s with `self.app` (or whatever you named it in `__init__`)
 4. Do your codifications to the code.
 5. In extension `__init__`, do: `self.app.method_name_in_app = method_name_in_extension`
@@ -170,11 +170,11 @@ To do this:
 
 ### What cant be modified
 This will modify `app` class methods ran at the end of app `__init__`, which means anything ran in `app` before that, will run original code.  
-Look for `__init__` in `app` class in `./endcord/app.py` to see what is ran before extensions are loaded.  
+Look for `__init__` in `app` class in `./donacord/app.py` to see what is ran before extensions are loaded.  
 
 
 ## Available libraries
-Run `uv tree` to see only libraries included in endcord-lite builds, and `uv tree --group media` to see libraries included in full endcord build (this list doesn't show stdlib libraries, but most of them should be available, see tools/build_python.sh, look for `*disabled*`, these stdlib modules are **not** included).  
+Run `uv tree` to see only libraries included in donacord-lite builds, and `uv tree --group media` to see libraries included in full donacord build (this list doesn't show stdlib libraries, but most of them should be available, see tools/build_python.sh, look for `*disabled*`, these stdlib modules are **not** included).  
 It is possible to add entire library to extension directory, which can be imported by extension, but this may be unstable cross-platform.  
 More stable way of adding a library is by using `setup.py` script that will install specific libraries. This script is run when extension is installed.  
 See [Example dependency installer](#example-dependency-installer), it is enough to only change `LIBRARIES` tuple.  
@@ -192,7 +192,7 @@ If `guild_id` is omitted then this will be global command.
 Command is registered only once, registering command with same name will overwrite old one.  
 To update command use `app.discord.bot_update_command(command_obj, command_id, guild_id=None)`.  
 To delete command use `app.discord.bot_delete_command(command_id, guild_id=None)`.  
-To obtain role ids for specific guild (needed for creating command permissions), run `dump_roles` endcord command while inside desired guild. Json file will be saved in "Debug" directory in endcord config location.  
+To obtain role ids for specific guild (needed for creating command permissions), run `dump_roles` donacord command while inside desired guild. Json file will be saved in "Debug" directory in donacord config location.  
 5. Handle received interactions  
 Interactions are received by gateway, and buffered. To get one by one interaction from the buffer run: `app.gateway.bot_get_interactions()`.  
 Interaction object structure can be found [here](https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-object).  
@@ -211,7 +211,7 @@ And then when final response is ready, edit the original interaction with `app.d
 Note that `interaction_token` will expire in 15 minutes.  
 Or delete it with `app.discord.bot_delete_interaction(interaction_token)`.  
 
-Minimal bot implementation is available [here](https://github.com/sparklost/endcord-bot-base) and can be used as a template.  
+Minimal bot implementation is available [here](https://github.com/sparklost/donacord-bot-base) and can be used as a template.  
 
 
 ## Checking extensions
@@ -229,13 +229,13 @@ Always check extension contents before running it, few red flags are:
 ```py
 import logging
 
-from endcord import peripherals
+from donacord import peripherals
 
 EXT_NAME = "Notify Test"
 EXT_VERSION = "0.1.0"
-EXT_ENDCORD_VERSION = "0.9.0"
+EXT_DONACORD_VERSION = "0.9.0"
 EXT_DESCRIPTION = "An extension that sends desktop notification every time someone sends a message containing word 'test'"
-EXT_SOURCE = "https://github.com/sparklost/endcord"
+EXT_SOURCE = "https://github.com/sparklost/donacord"
 logger = logging.getLogger(__name__)
 
 

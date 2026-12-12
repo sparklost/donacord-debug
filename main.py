@@ -1,5 +1,5 @@
-# endcord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
-# Source-available under the Endcord License. See LICENSE for terms.
+# donacord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
+# Source-available under the Donacord License. See LICENSE for terms.
 # Redistribution of modified versions is not permitted.
 
 import curses
@@ -13,12 +13,12 @@ import threading
 import time
 import traceback
 
-if os.environ.get("ENDCORD_APP_NAME"):
-    APP_NAME = str(os.environ.get("ENDCORD_APP_NAME"))
+if os.environ.get("DONACORD_APP_NAME"):
+    APP_NAME = str(os.environ.get("DONACORD_APP_NAME"))
 else:
-    APP_NAME = "endcord"
+    APP_NAME = "donacord"
 
-from endcord import arg, config, defaults, peripherals, utils
+from donacord import arg, config, defaults, peripherals, utils
 
 VERSION = "1.6.1"
 default_config_path = peripherals.config_path
@@ -104,13 +104,13 @@ def main(args):
 
     if args.colors:
         # import here for faster startup
-        from endcord import color
+        from donacord import color
         if uses_gtkcurses:
             curses.enable_tray = False
         color.color_palette(config_data)
         sys.exit(0)
     elif args.settings or args.settings_theme:
-        from endcord import settings
+        from donacord import settings
         if uses_gtkcurses:
             curses.enable_tray = False
         if args.settings_theme:
@@ -121,25 +121,25 @@ def main(args):
             settings.settings(config_data, defaults.settings, "Settings")
         sys.exit(0)
     elif args.doc:
-        from endcord import documentation
+        from donacord import documentation
         if uses_gtkcurses:
             curses.enable_tray = False
         documentation.documentation(config_data)
         sys.exit(0)
     elif args.keybinding:
-        from endcord import keybinding_settings
+        from donacord import keybinding_settings
         if uses_gtkcurses:
             curses.enable_tray = False
         keybinding_settings.bindings(config_data)
         sys.exit(0)
     elif args.extensions:
-        from endcord import extension_manager
+        from donacord import extension_manager
         if uses_gtkcurses:
             curses.enable_tray = False
         extension_manager.manage(config_data)
         sys.exit(0)
     elif args.vumeter:
-        from endcord import vumeter
+        from donacord import vumeter
         vumeter.vumeter_runner(config_data)
         sys.exit(0)
     elif args.media:
@@ -149,7 +149,7 @@ def main(args):
         ):
             print("Terminal media player is not supported", file=sys.stderr)
             sys.exit(1)
-        from endcord import media
+        from donacord import media
         if uses_gtkcurses:
             curses.enable_tray = False
         try:
@@ -160,7 +160,7 @@ def main(args):
                 sys.exit("Curses error, see log for more info", file=sys.stderr)
         sys.exit(0)
     elif args.install_extension:
-        from endcord import git
+        from donacord import git
         _, text = git.install_extension(args.install_extension, cli=True)
         print(text)
         sys.exit(0)
@@ -170,8 +170,8 @@ def main(args):
     if args.debug or config_data["debug"]:
         logging.getLogger().setLevel(logging.DEBUG)
 
-    from endcord import profile_manager
-    logger.info(f"Started endcord {VERSION}")
+    from donacord import profile_manager
+    logger.info(f"Started donacord {VERSION}")
     if args.token:
         host = args.host if args.host else config_data["custom_host"]
         profiles = {"selected": "default", "plaintext": [{"name": "default", "token": args.token, "time": int(time.time()), "host": host}], "keyring": []}
@@ -188,18 +188,21 @@ def main(args):
         sys.exit(0)
 
     try:
-        from endcord import app
-        endcord = app.Endcord
+        from donacord import app
+        donacord = app.Donacord
         if args.headless:
-            endcord(None, config_data, keybindings, command_bindings, profiles, VERSION)
+            donacord(None, config_data, keybindings, command_bindings, profiles, VERSION)
         else:
-            curses.wrapper(endcord, config_data, keybindings, command_bindings, profiles, VERSION)
+            curses.wrapper(donacord, config_data, keybindings, command_bindings, profiles, VERSION)
         if hasattr(app, "target_profile"):
-            cmd = utils.get_executable()
-            cmd = utils.remove_args(cmd, "-a", "--manager", "-p", "--profile")
+            cmd = utils.remove_args(utils.get_executable(), "-a", "--manager", "-p", "--profile")
             os.execvp(cmd[0], cmd + ["--profile", app.target_profile])
     except curses.error as e:
-        if str(e) != "endwin() returned ERR":
+        if str(e) == "endwin() returned ERR":
+            if hasattr(app, "target_profile"):
+                cmd = utils.remove_args(utils.get_executable(), "-a", "--manager", "-p", "--profile")
+                os.execvp(cmd[0], cmd + ["--profile", app.target_profile])
+        else:
             logger.error(traceback.format_exc())
             print("Curses error, see log for more info", file=sys.stderr)
             utils.wait_term()
@@ -211,14 +214,14 @@ def main(args):
                 exit_message = str(e.code)
             if e.code and "--manage" not in exit_message:
                 logger.critical(f"Exit with message: {exit_message}")
-                print(f"{exit_message}\nPlease report this error here:\nhttps://github.com/sparklost/endcord/issues\n", file=sys.stderr)
+                print(f"{exit_message}\nPlease report this error here:\nhttps://github.com/sparklost/donacord/issues\n", file=sys.stderr)
             else:
                 logger.info(f"Exit with message: {exit_message}")
                 print(f"{exit_message}", file=sys.stderr)
     except Exception as e:
         error = "".join(traceback.format_exception(type(e), e, e.__traceback__))
         logger.critical(f"Exit with error:\n{error}")
-        print(f"{error}\nPlease report this error here:\nhttps://github.com/sparklost/endcord/issues\n", file=sys.stderr)
+        print(f"{error}\nPlease report this error here:\nhttps://github.com/sparklost/donacord/issues\n", file=sys.stderr)
         utils.wait_term()
     sys.exit(0)
 

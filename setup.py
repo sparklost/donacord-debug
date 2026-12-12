@@ -35,45 +35,45 @@ if shutil.which("lld") and os.environ.get("CC", "").endswith("clang"):
 
 extensions = [
     Extension(
-        "endcord_cython.media",
-        ["endcord_cython/media.pyx"],
+        "donacord_cython.media",
+        ["donacord_cython/media.pyx"],
         extra_compile_args=extra_compile_args,
         extra_link_args=extra_link_args,
     ),
     Extension(
-        "endcord_cython.search",
-        ["endcord_cython/search.pyx"],
+        "donacord_cython.search",
+        ["donacord_cython/search.pyx"],
         extra_compile_args=extra_compile_args,
         extra_link_args=extra_link_args,
     ),
     Extension(
-        "endcord_cython.tui",
-        ["endcord_cython/tui.pyx"],
+        "donacord_cython.tui",
+        ["donacord_cython/tui.pyx"],
         extra_compile_args=extra_compile_args,
         extra_link_args=extra_link_args,
     ),
     Extension(
-        "endcord_cython.formatter",
-        ["endcord_cython/formatter.pyx"],
+        "donacord_cython.formatter",
+        ["donacord_cython/formatter.pyx"],
         extra_compile_args=extra_compile_args,
         extra_link_args=extra_link_args,
     ),
     Extension(
-        "endcord_cython.color",
-        ["endcord_cython/color.pyx"],
+        "donacord_cython.color",
+        ["donacord_cython/color.pyx"],
         extra_compile_args=extra_compile_args,
         extra_link_args=extra_link_args,
     ),
     # Extension(
-    #     "endcord_cython.gtkcurses",
-    #     ["endcord_cython/gtkcurses.pyx"],
+    #     "donacord_cython.gtkcurses",
+    #     ["donacord_cython/gtkcurses.pyx"],
     #     extra_compile_args=extra_compile_args,
     #     extra_link_args=extra_link_args,
     # ),
 ]
 
 setup(
-    name="endcord",
+    name="donacord",
     packages=[],
     ext_modules=cythonize(extensions, language_level=3),
 )

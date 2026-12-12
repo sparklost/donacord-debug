@@ -1,5 +1,5 @@
-# endcord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
-# Source-available under the Endcord License. See LICENSE for terms.
+# donacord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
+# Source-available under the Donacord License. See LICENSE for terms.
 # Redistribution of modified versions is not permitted.
 
 import asyncio
@@ -11,8 +11,8 @@ SIDEBAR_WIDTH = 20
 MAX_TEXT_WIDTH = 100
 CHAR_HEIGHT = 20
 BUNDLE = "repo/"
-REPO = "https://raw.githubusercontent.com/sparklost/endcord/main/"
-WIKI = "https://raw.githubusercontent.com/sparklost/endcord/main/docs/"
+REPO = "https://raw.githubusercontent.com/sparklost/donacord/main/"
+WIKI = "https://raw.githubusercontent.com/sparklost/donacord/main/docs/"
 PAGES = [
     ("Home", "home"),
     ("README", REPO + "README.md"),
@@ -23,14 +23,14 @@ PAGES = [
     (" - Configuration", WIKI + "configuration.md"),
     (" - FAQ", WIKI + "faq.md"),
     (" - Extensions", WIKI + "extensions.md"),
-    (" - Dev notes", "https://raw.githubusercontent.com/sparklost/endcord/main/.github/CONTRIBUTING.md"),
+    (" - Dev notes", "https://raw.githubusercontent.com/sparklost/donacord/main/.github/CONTRIBUTING.md"),
 ]
-REPO_URL = "https://github.com/sparklost/endcord"
-RELEASES_URL = "https://github.com/sparklost/endcord/releases"
-INSTALL_CMD = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/sparklost/endcord/main/tools/install.sh)"'
+REPO_URL = "https://github.com/sparklost/donacord"
+RELEASES_URL = "https://github.com/sparklost/donacord/releases"
+INSTALL_CMD = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/sparklost/donacord/main/tools/install.sh)"'
 DISCORD_URL = "https://discord.gg/judQSxw5K2"
-BUG_URL = "https://github.com/sparklost/endcord/issues"
-RPC_URL = "https://github.com/sparklost/endcord-rpc"
+BUG_URL = "https://github.com/sparklost/donacord/issues"
+RPC_URL = "https://github.com/sparklost/donacord-rpc"
 DONATE_URL = "https://ko-fi.com/sparklost"
 HOME_MD = f"""Hi! I don't know how to make websites. I only know how to make TUIs, so you get this instead.
 
@@ -40,23 +40,24 @@ HOME_MD = f"""Hi! I don't know how to make websites. I only know how to make TUI
 
 - [Read the README]({PAGES[1][1]})
 - [Browse the Wiki]({PAGES[2][1]})
-- [Explore Endcord Extensions]({PAGES[3][1]})
+- [Explore Donacord Extensions]({PAGES[3][1]})
 - [Download a Binary]({RELEASES_URL}) — GitHub Releases
 
 ### Installation
 
-Copy and run the installer for Linux / MacOS: [endcord-installer.sh](copy:install)
+Copy and run the installer for Linux / MacOS: [donacord-installer.sh](copy:install)
 
 ### Community & Development
 
 - [Source Code]({REPO_URL})
 - [Report a Bug]({BUG_URL})
 - [Join the Official Discord]({DISCORD_URL})
-- [Endcord-RPC]({RPC_URL}) — the miniature RPC-only client
+- [Donacord-RPC]({RPC_URL}) — the miniature RPC-only client
 
 ### Support the Project
 
-If you enjoy Endcord and want to support its purely human development, you can [Donate Here]({DONATE_URL}).
+Donacord is developed by a single person in their spare time, primarily as a passion project.
+If you would like to show your appreciation or help support its continued development, you can do so here: [Support Donacord]({DONATE_URL}).
 
 ---
 
@@ -420,7 +421,7 @@ async def go(key, anchor=""):
             break
     else:
         page.textContent = key.split("/")[-1].replace(".md", "")
-    document.title = "Endcord" if key == "home" else "Endcord - " + page.textContent
+    document.title = "Donacord" if key == "home" else "Donacord - " + page.textContent
 
     side_html = []
     for title, page_key in PAGES:

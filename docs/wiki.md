@@ -1,14 +1,14 @@
 <div align="center">
-<h2>Endcord Wiki</h2>
-<a href="https://github.com/sparklost/endcord?tab=readme-ov-file#features">Features</a> |
-<a href="https://github.com/sparklost/endcord/blob/main/.github/screenshots.md">Screenshots</a> |
-<a href="https://github.com/sparklost/endcord/blob/main/docs/wiki.md">Wiki</a> |
-<a href="https://github.com/sparklost/endcord/blob/main/docs/configuration.md">Config</a> |
-<a href="https://github.com/sparklost/endcord?tab=readme-ov-file#installing">Installing</a> |
-<a href="https://github.com/sparklost/endcord?tab=readme-ov-file#building">Building</a> |
-<a href="https://github.com/sparklost/endcord/blob/main/docs/extensions.md">Extensions</a> |
-<a href="https://github.com/sparklost/endcord/blob/main/.github/CONTRIBUTING.md">Contributing</a> |
-<a href="https://github.com/sparklost/endcord/blob/main/docs/faq.md">FAQ</a> |
+<h2>Donacord Wiki</h2>
+<a href="https://github.com/sparklost/donacord?tab=readme-ov-file#features">Features</a> |
+<a href="https://github.com/sparklost/donacord/blob/main/.github/screenshots.md">Screenshots</a> |
+<a href="https://github.com/sparklost/donacord/blob/main/docs/wiki.md">Wiki</a> |
+<a href="https://github.com/sparklost/donacord/blob/main/docs/configuration.md">Config</a> |
+<a href="https://github.com/sparklost/donacord?tab=readme-ov-file#installing">Installing</a> |
+<a href="https://github.com/sparklost/donacord?tab=readme-ov-file#building">Building</a> |
+<a href="https://github.com/sparklost/donacord/blob/main/docs/extensions.md">Extensions</a> |
+<a href="https://github.com/sparklost/donacord/blob/main/.github/CONTRIBUTING.md">Contributing</a> |
+<a href="https://github.com/sparklost/donacord/blob/main/docs/faq.md">FAQ</a> |
 <a href="https://discord.gg/judQSxw5K2">Discord</a>
 <hr><br>
 </div>
@@ -17,8 +17,8 @@
 - [Keybindings](keybindings.md) - List of all keybindings, controls, vim mode and macros
 - [Configuration](configuration.md) - List of all options and their descriptions
 - [FAQ](faq.md) - Frequently asked questions
-- [Extensions](usage.md) - How to install and create endcord extensions
-- [Search extensions](https://github.com/topics/endcord-extension) - Search endcord extensions on GitHub
+- [Extensions](usage.md) - How to install and create donacord extensions
+- [Search extensions](https://github.com/topics/donacord-extension) - Search donacord extensions on GitHub
 - [Official Discord server](https://discord.gg/judQSxw5K2)
 
-All of this can always be viewed inside endcord using `endcord --doc` command argument or `documentation` command inside endcord.
+All of this can always be viewed inside donacord using `donacord --doc` command argument or `documentation` command inside donacord.

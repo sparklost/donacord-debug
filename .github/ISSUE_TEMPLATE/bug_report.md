@@ -8,7 +8,7 @@ assignees: ''
 ---
 
 <!-- Before submitting an issue, make sure that it is present in the latest version, and that issue is not already open. -->
-<!-- If some keybinding is not working, run keybinding resolver (endcord -k) and copy returned binding to config in keybinding section to desired action. -->
+<!-- If some keybinding is not working, run keybinding resolver (donacord -k) and copy returned binding to config in keybinding section to desired action. -->
 <!-- DO NOT try to explain to me what is the root cause, nor how to fix it. That is my job and MY ONLY. -->
 
 **Describe the bug**

@@ -1,5 +1,5 @@
-# endcord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
-# Source-available under the Endcord License. See LICENSE for terms.
+# donacord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
+# Source-available under the Donacord License. See LICENSE for terms.
 # Redistribution of modified versions is not permitted.
 
 import argparse
@@ -250,9 +250,9 @@ def check_python():
             fprint(f'WARNING: Python {sys.version_info.major}.{sys.version_info.minor} is not supported but build may succeed. Run "python build.py" to let uv download and setup recommended temporary python interpreter.', color=RED)
         if not is_gil_enabled():
             if sys.version_info.minor == PYTHON_FREETHREADED:
-                fprint("WARNING: While endcord works with freethreaded python, final binary is much larger. Nuitka doesnt yet support freethreaded python, so build is likely to fail.", color=RED)
+                fprint("WARNING: While donacord works with freethreaded python, final binary is much larger. Nuitka doesnt yet support freethreaded python, so build is likely to fail.", color=RED)
             else:
-                fprint(f'WARNING: Endcord is known to only build with freethreaded python version 3.{PYTHON_FREETHREADED}. Build is likely to fail on other versions. Run "python build.py" to let uv download and setup recommended temporary python interpreter, optionally with flag "--freethreaded".', color=RED)
+                fprint(f'WARNING: Donacord is known to only build with freethreaded python version 3.{PYTHON_FREETHREADED}. Build is likely to fail on other versions. Run "python build.py" to let uv download and setup recommended temporary python interpreter, optionally with flag "--freethreaded".', color=RED)
         return False
 
     if not uvcompat.HAS_UV:
@@ -461,7 +461,7 @@ def setup_dependencies(level, set_dev, silent=False):
         fprint("WARNING: pyproject.toml is modified! Backup is '.pyproject.toml.bak'", color=RED)
 
     if not silent:
-        fprint(f"Environment configured to endcord-{level} with{"" if set_dev else "out"} build dependencies")
+        fprint(f"Environment configured to donacord-{level} with{"" if set_dev else "out"} build dependencies")
 
 
 def force_ujson():
@@ -533,7 +533,7 @@ def build_third_party_licenses(exclude=[]):
     sys.exit(0)
 
 
-def get_cython_bins(directory="endcord_cython", startswith=None):
+def get_cython_bins(directory="donacord_cython", startswith=None):
     """Get list of all cython built binaries"""
     files = os.listdir(directory)
     bins = []
@@ -543,7 +543,7 @@ def get_cython_bins(directory="endcord_cython", startswith=None):
     return bins
 
 
-def get_rplative_lib(name, directory="endcord"):
+def get_rplative_lib(name, directory="donacord"):
     """Get relative path of rnnoise library in given directory"""
     for filename in (f"{name}.so", f"{name}.dll", f"{name}librnnoise.dylib"):
         path = os.path.join(directory, filename)
@@ -676,42 +676,10 @@ def patch_pystray():
         iprint(f"Nothing to patch in file {path}")
 
 
-def patch_pygobject():
-    """
-    Search for gi/_enum.py in .venv and defer `from . import _gi` to avoid a circular import in nuitka binary.
-    Temoraty fix for https://github.com/Nuitka/Nuitka/issues/4198
-    """
-    fprint("Patching pygobject")
-    if not os.path.exists(".venv"):
-        return
-    path = find_file_in_venv("gi", "_enum.py", recurse=False)
-    if not path:
-        return
-    with open(path, "r", encoding="utf-8") as f:
-        content = f.read()
-    if "__module__ = _gi.__name__" not in content and "from . import _gi" not in content:
-        return
-    new_content = re.sub(r"\nfrom \. import _gi\s*\n+", "\n\n\n", content, count=1)
-    new_content = new_content.replace("__module__ = _gi.__name__", '__module__ = "gi._gi"')
-    new_content = re.sub(
-        r'(if "__gtype__" not in enum_class\.__dict__:\n)([ \t]+)type_name =',
-        r"\1\2from . import _gi\n\2type_name =",
-        new_content, count=1,
-    )
-    new_content = re.sub(
-        r'(if "__gtype__" not in flags_class\.__dict__:\n)([ \t]+)type_name =',
-        r"\1\2from . import _gi\n\2type_name =",
-        new_content, count=1,
-    )
-    if new_content != content:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(new_content)
-
-
 def compress_emoji():
     """Compress emoji dict"""
     fprint("Compressing emoji data")
-    json_path_in = os.path.join("endcord", "emoji.json")
+    json_path_in = os.path.join("donacord", "emoji.json")
     json_path_out = os.path.join("build", "emoji.json")
     if not os.path.exists(json_path_in):
         iprint("emoji.json not found")
@@ -731,7 +699,7 @@ def toggle_windowed(check_only=False):
     if not have_gtk:
         return
 
-    whitelist = ("endcord" + os.sep, "endcord_cython" + os.sep, "main.py")
+    whitelist = ("donacord" + os.sep, "donacord_cython" + os.sep, "main.py")
     file_list = []
     for path, subdirs, files in os.walk(os.getcwd()):
         subdirs[:] = [d for d in subdirs if not d.startswith(".")]
@@ -748,18 +716,18 @@ def toggle_windowed(check_only=False):
         changed = False
         for num, line in enumerate(lines):
             if line.startswith("import curses"):
-                lines[num] = "from endcord import gtkcurses as curses\n"
+                lines[num] = "from donacord import gtkcurses as curses\n"
                 changed = True
                 enable = True
-            elif line.startswith("from endcord import gtkcurses as curses"):
+            elif line.startswith("from donacord import gtkcurses as curses"):
                 lines[num] = "import curses\n"
                 changed = True
                 enable = False
-            elif line.startswith("from endcord import terminal_utils as terminal_utils"):
-                lines[num] = "from endcord import gtkcurses as terminal_utils\n"
+            elif line.startswith("from donacord import terminal_utils as terminal_utils"):
+                lines[num] = "from donacord import gtkcurses as terminal_utils\n"
                 changed = True
-            elif line.startswith("from endcord import gtkcurses as terminal_utils"):
-                lines[num] = "from endcord import terminal_utils as terminal_utils\n"
+            elif line.startswith("from donacord import gtkcurses as terminal_utils"):
+                lines[num] = "from donacord import terminal_utils as terminal_utils\n"
                 changed = True
             if num > 100:
                 break
@@ -771,34 +739,34 @@ def toggle_windowed(check_only=False):
 
     # backup cython binaries
     if enable:
-        bins = get_cython_bins(directory="endcord_cython")
+        bins = get_cython_bins(directory="donacord_cython")
         if bins:
             for binary in bins:
                 try:
-                    importlib.import_module("endcord_cython." + binary.split(".")[0])
+                    importlib.import_module("donacord_cython." + binary.split(".")[0])
                 except ImportError:
                     pass
             if "curses" in sys.modules:
                 for file in bins:
-                    old_name = os.path.join("endcord_cython", file)
-                    new_name = os.path.join("endcord_cython", "bkp_" + file)
+                    old_name = os.path.join("donacord_cython", file)
+                    new_name = os.path.join("donacord_cython", "bkp_" + file)
                     if os.path.exists(new_name):
                         os.remove(new_name)
                     os.rename(old_name, new_name)
     else:
-        bins = get_cython_bins(directory="endcord_cython", startswith="bkp_")
+        bins = get_cython_bins(directory="donacord_cython", startswith="bkp_")
         if bins:
             error = False
             for binary in bins:
                 try:
-                    importlib.import_module("endcord_cython." + binary.split(".")[0])
+                    importlib.import_module("donacord_cython." + binary.split(".")[0])
                 except ImportError:
                     error = True
                     break
             if "curses" in sys.modules or error:
                 for file in bins:
-                    old_name = os.path.join("endcord_cython", file)
-                    new_name = os.path.join("endcord_cython", file[4:])
+                    old_name = os.path.join("donacord_cython", file)
+                    new_name = os.path.join("donacord_cython", file[4:])
                     if os.path.exists(new_name):
                         os.remove(new_name)
                     os.rename(old_name, new_name)
@@ -809,34 +777,34 @@ def toggle_windowed(check_only=False):
         patch_pystray()
         if sys.platform == "win32":
             install_local_wheels(have_gtk)
-        download_font("https://github.com/adobe-fonts/source-code-pro/blob/release/TTF/SourceCodePro-Regular.ttf", "endcord")
+        download_font("https://github.com/adobe-fonts/source-code-pro/blob/release/TTF/SourceCodePro-Regular.ttf", "donacord")
         fprint("Windowed mode enabled!")
     else:
         uvcompat.run(["uv", "pip", "uninstall"] + load_build_config().get("windowed_deps", []), check=True)
-        if os.path.exists("./endcord/SourceCodePro-Regular.ttf"):
-            os.remove("./endcord/SourceCodePro-Regular.ttf")
+        if os.path.exists("./donacord/SourceCodePro-Regular.ttf"):
+            os.remove("./donacord/SourceCodePro-Regular.ttf")
         fprint("Windowed mode disabled!")
     return not enable
 
 
 def enable_extensions(enable=True, check_only=False, silent=False):
     """"Enable/disable extensions support in the code"""
-    path = "./endcord/app.py"
-    with open(path, "r", encoding="utf-8") as f:
-        lines = f.readlines()
-    changed = False
-    for num, line in enumerate(lines):
-        if line.startswith("ENABLE_EXTENSIONS = "):
-            if "True" in line and enable:
+    for path in ("./donacord/app.py", "./donacord/profile_manager.py"):
+        with open(path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+        changed = False
+        for num, line in enumerate(lines):
+            if line.startswith("ENABLE_EXTENSIONS = "):
+                if "True" in line and enable:
+                    break
+                elif "False" in line and not enable:
+                    break
+                lines[num] = f"ENABLE_EXTENSIONS = {bool(enable)}\n"
+                changed = True
                 break
-            elif "False" in line and not enable:
-                break
-            lines[num] = f"ENABLE_EXTENSIONS = {bool(enable)}\n"
-            changed = True
-            break
-    if changed and not check_only:
-        with open(path, "w", encoding="utf-8") as f:
-            f.writelines(lines)
+        if changed and not check_only:
+            with open(path, "w", encoding="utf-8") as f:
+                f.writelines(lines)
     if not check_only and not silent:
         fprint(f"Extensions are {"enabled" if enable else "disabled"}!")
 
@@ -1041,10 +1009,10 @@ def build_numpy_lite(clang):
 
 
 def build_rnnoise(clang):
-    """Build rnnoise library and move it to ./endcord"""
+    """Build rnnoise library and move it to ./donacord"""
     fprint("Building RNNoise with custom compiler args")
     if any(
-        os.path.exists(os.path.join("endcord", filename))
+        os.path.exists(os.path.join("donacord", filename))
         for filename in ("librnnoise.so", "librnnoise.dll", "librnnoise.dylib")
     ):
         iprint("RNNoise is already built")
@@ -1061,16 +1029,16 @@ def build_rnnoise(clang):
         iprint(f"Error building RNNoise: {e}")
         return
     if lib_path and os.path.exists(lib_path):
-        shutil.copy2(lib_path, os.path.join("endcord", os.path.basename(lib_path)))
+        shutil.copy2(lib_path, os.path.join("donacord", os.path.basename(lib_path)))
     else:
         iprint("Failed building RNNoise")
 
 
 def build_libopus(clang):
-    """Build opus library and move it to ./endcord"""
+    """Build opus library and move it to ./donacord"""
     fprint("Building libopus with custom compiler args")
     if any(
-        os.path.exists(os.path.join("endcord", filename))
+        os.path.exists(os.path.join("donacord", filename))
         for filename in ("libopus.so", "libopus.dll", "libopus.dylib")
     ):
         iprint("Libopus is already built")
@@ -1086,7 +1054,7 @@ def build_libopus(clang):
         iprint(f"Error building libopus: {e}")
         return
     if lib_path and os.path.exists(lib_path):
-        shutil.copy2(lib_path, os.path.join("endcord", os.path.basename(lib_path)))
+        shutil.copy2(lib_path, os.path.join("donacord", os.path.basename(lib_path)))
     else:
         iprint("Failed building libopus")
 
@@ -1116,9 +1084,9 @@ def build_cython(clang, mingw):
     if process.returncode != 0:
         raise subprocess.CalledProcessError(process.returncode, cmd)
 
-    files = [f for f in os.listdir("endcord_cython") if f.endswith(".c")]
+    files = [f for f in os.listdir("donacord_cython") if f.endswith(".c")]
     for f in files:
-        os.remove(os.path.join("endcord_cython", f))
+        os.remove(os.path.join("donacord_cython", f))
     shutil.rmtree("build")
 
 
@@ -1128,7 +1096,7 @@ def build_with_pyinstaller(level, onedir, print_cmd=False):
     app_name = APP_NAME if level == "FULL" else f"{APP_NAME}-{level.lower()}"
     if windowed:
         app_name = f"{app_name}-gui"
-    emoji_path = compress_emoji() if not print_cmd else "endcord/emoji.json"
+    emoji_path = compress_emoji() if not print_cmd else "donacord/emoji.json"
     if not print_cmd and level in ("FULL", "MEDIUM"):
         build_libopus(clang)
 
@@ -1146,9 +1114,9 @@ def build_with_pyinstaller(level, onedir, print_cmd=False):
     rnnoise = get_rplative_lib("rnnoise")
     libopus = get_rplative_lib("libopus")
     if rnnoise:
-        add_data += [f"--add-binary={rnnoise}{";" if sys.platform == "win32" else ":"}endcord"]
+        add_data += [f"--add-binary={rnnoise}{";" if sys.platform == "win32" else ":"}donacord"]
     if libopus:
-        add_data += [f"--add-binary={libopus}{";" if sys.platform == "win32" else ":"}endcord"]
+        add_data += [f"--add-binary={libopus}{";" if sys.platform == "win32" else ":"}donacord"]
     options = []
 
     # platform-specific
@@ -1208,7 +1176,7 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
     app_name = APP_NAME if level == "FULL" else f"{APP_NAME}-{level.lower()}"
     if windowed:
         app_name = f"{app_name}-gui"
-    emoji_path = compress_emoji() if not print_cmd else "endcord/emoji.json"
+    emoji_path = compress_emoji() if not print_cmd else "donacord/emoji.json"
     if not print_cmd:
         if compile_deps and level not in ("MINI", "MICRO"):
             build_numpy_lite(clang)
@@ -1228,7 +1196,7 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
         patch_soundcard()
     static_python = False   # might be useful with custom python build
     if sys.platform == "win32":
-        generate_ico("tools/icons/endcord.png")
+        generate_ico("tools/icons/donacord.png")
 
     mode = "standalone" if onedir else "onefile"
     compiler = ""
@@ -1243,9 +1211,9 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
     add_data = [f"--include-data-files={emoji_path}=emoji.json"]
     if windowed:
         add_data += [
-            "--include-data-files=endcord/SourceCodePro-Regular.ttf=SourceCodePro-Regular.ttf",
-            "--include-data-files=tools/icons/endcord-tray.png=icons/endcord-tray.png",
-            "--include-data-files=tools/icons/endcord-tray-mention.png=icons/endcord-tray-mention.png",
+            "--include-data-files=donacord/SourceCodePro-Regular.ttf=SourceCodePro-Regular.ttf",
+            "--include-data-files=tools/icons/donacord-tray.png=icons/donacord-tray.png",
+            "--include-data-files=tools/icons/donacord-tray-mention.png=icons/donacord-tray-mention.png",
         ]
 
     rnnoise = get_rplative_lib("rnnoise")
@@ -1264,12 +1232,7 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
     if level not in ("MINI", "MICRO"):
         package_data += ["soundcard"]
     if windowed:
-        options += [
-            "--gi-version=Gtk=3.0", "--gi-version=Gdk=3.0",
-            "--gi-version=Pango=1.0", "--gi-version=PangoCairo=1.0",
-            "--gi-version=GdkPixbuf=2.0",
-        ]
-        # patch_pygobject()
+        options += ["--gi-version=Gtk=3.0", "--gi-version=Gdk=3.0"]
 
     # platform-specific
     if sys.platform == "linux":
@@ -1278,15 +1241,15 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
             hidden_imports += ["ctypes.util"]
     elif sys.platform == "win32":
         options += ["--assume-yes-for-downloads"]
-        if os.path.exists("tools/icons/endcord.ico"):
-            options += ["--windows-icon-from-ico=tools/icons/endcord.ico"]
+        if os.path.exists("tools/icons/donacord.ico"):
+            options += ["--windows-icon-from-ico=tools/icons/donacord.ico"]
         if windowed:
             add_data += [
                 "--include-data-dir=.gtk/lib=gtk/lib",
                 "--include-raw-dir=.gtk/bin=gtk/bin",
             ]
             options += [
-                # "--windows-console-mode=disable",
+                "--windows-console-mode=disable",
                 "--no-deployment-flag=gi-runtime-namespaces",
             ]
         hidden_imports += [
@@ -1321,7 +1284,7 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
         "--static-libpython=yes" if static_python else "",
         "--no-deployment-flag=self-execution",   # -c and -m flags are safely handled by argparser
         "--no-prefer-source-code",
-        "--onefile-tempdir-spec={TEMP}/endcord_{PID}",
+        "--onefile-tempdir-spec={TEMP}/donacord_{PID}",
         "--company-name=SparkLost",
         f"--product-name={APP_NAME}",
         f"--file-version={APP_VERSION}", f"--product-version={APP_VERSION}",
@@ -1377,7 +1340,7 @@ def parser():
         default="FULL",
         choices=["FULL", "MEDIUM", "LITE", "MINI", "MICRO"],
         help=(
-            'Change environment to build a specified level of endcord. Options:\n'
+            'Change environment to build a specified level of donacord. Options:\n'
             '  "FULL"   - Has media and video stream support\n'
             '  "MEDIUM" - Has call support, no media support, but can display images\n'
             '  "LITE"   - No image, media, nor call support\n'
@@ -1413,7 +1376,7 @@ def parser():
     parser.add_argument(
         "--bundle-rnnoise",
         action="store_true",
-        help="Build RNNoise library and include it in endcord binary, only has effect in FULL level",
+        help="Build RNNoise library and include it in donacord binary, only has effect in FULL level",
     )
     parser.add_argument(
         "--toggle-windowed",
@@ -1428,12 +1391,12 @@ def parser():
     parser.add_argument(
         "--safe",
         action="store_true",
-        help=f"Use python 3.{PYTHON_LAST_SAFE} which is known to build endcord without any issues (disables --custom-python)",
+        help=f"Use python 3.{PYTHON_LAST_SAFE} which is known to build donacord without any issues (disables --custom-python)",
     )
     parser.add_argument(
         "--nobuild",
         action="store_true",
-        help="only configure environment, but dont build endcord",
+        help="only configure environment, but dont build donacord",
     )
     parser.add_argument(
         "--disable-extensions",
@@ -1552,9 +1515,9 @@ if __name__ == "__main__":
         iprint(f'LDFLAGS="{LDFLAGS_OLD}"')
 
     if args.nocython:
-        bins = get_cython_bins(directory="endcord_cython")
+        bins = get_cython_bins(directory="donacord_cython")
         for file in bins:
-            os.remove(os.path.join("endcord_cython", file))
+            os.remove(os.path.join("donacord_cython", file))
         fprint("Deleted compiled cython extensions")
     elif not args.nobuild:
         try:

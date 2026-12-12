@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.5.4
+Type=Application
+Name=Donacord
+GenericName=Internet messenger
+Comment=The most feature rich Discord TUI client
+Icon=com.sparklost.donacord
+Exec=donacord
+StartupWMClass=com.sparklost.donacord
+Terminal=false
+Categories=InstantMessaging;Network;

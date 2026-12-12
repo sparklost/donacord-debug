@@ -1,6 +1,6 @@
 ## **NOT OPEN SOURCE**
-Endcord is licensed under source-available license. This means it is **NOT OPEN SOURCE**. How this affects you:  
-If you are a user, this **doesn't affect** the slightest how you are using endcord.  
+Donacord is licensed under source-available license. This means it is **NOT OPEN SOURCE**. How this affects you:  
+If you are a user, this **doesn't affect** the slightest how you are using donacord.  
 If you are a developer, you are **NOT ALLOWED TO PUBLICLY MODIFY THE CODE**.  
 If you are a package maintainer, license specifically allows it to distribute **binaries built from verbatim unmodified source code**.  
 Slightly longer and more detailed explanation is in the [license file](LICENSE).  
@@ -25,7 +25,7 @@ Why? Because this is one-person project, and this person is greedily taking all 
 
 
 ## Architecture
-Endcord is developed in "Modular composition and component-based architecture using singleton services with a central orchestrator".  
+Donacord is developed in "Modular composition and component-based architecture using singleton services with a central orchestrator".  
 Explanation:
 - Modular component-based - program is split into independent modules (classes in separate files), each responsible for a specific thing.
 - Composition - main app class contains and uses instances of other classes instead of inheriting from them.
@@ -37,11 +37,11 @@ Explanation:
 DEPRECATED - Custom protobuf implementation is used.
 ```bash
 sudo pacman -Syu protobuf
-protoc -I tools --python_out=endcord user_settings.proto
-sed -i '/wrappers_pb2/s/$/   # noqa/' endcord/user_settings_pb2.py
-ruff check --fix endcord/user_settings_pb2.py
-protoc -I tools --python_out=endcord user_frecency.proto
-ruff check --fix endcord/user_frecency_pb2.py
+protoc -I tools --python_out=donacord user_settings.proto
+sed -i '/wrappers_pb2/s/$/   # noqa/' donacord/user_settings_pb2.py
+ruff check --fix donacord/user_settings_pb2.py
+protoc -I tools --python_out=donacord user_frecency.proto
+ruff check --fix donacord/user_frecency_pb2.py
 ```
 
 
@@ -66,7 +66,7 @@ Open discord web or install discord-development
 Or regular discord: in `~/.config/discord/settings.json` put: `"DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING": true`  
 Open dev tools: `Ctrl+Shift+I`  
 Type: `allow pasting`  
-Paste code from [here](https://gist.github.com/MPThLee/3ccb554b9d882abc6313330e38e5dfaa?permalink_comment_id=5583182#gistcomment-5583182)  
+Paste code from [here](https://gist.github.com/MPThLee/3ccb554b9d882abc6313330e38e5dfaa?permalink_comment_id=6406212#gistcomment-6406212)  
 Go to discord settings, in developer options, logging tab, enable "Logging Gateway Events to Console"  
 In dev tools console select "Verbose" level (chrome and desktop client only)  
 
@@ -135,7 +135,7 @@ print(json.dumps(decoded, indent=2))
 - There is no constant mouse position tracking (except for dragging stuff) because that thing eats CPU
 - I'm also using highly low-level curses TUI library, it is insanely optimized CPU and RAM-wise (since it is initially made for actual terminals like VT100)
 - There are no markdown parser - I wrote regexes (don't do that)
-- I made endcord with threading library so in freethreaded python it can use all cores, even tho it doesnt need to, but media player will be able to play audio and video with less lag
+- I made donacord with threading library so in freethreaded python it can use all cores, even tho it doesnt need to, but media player will be able to play audio and video with less lag
 - Using my custom file downloader to avoid using large urllib3 library
 - I made my own custom "emojizer" and "demojizer" using less storage and RAM (than official "emoji" library)
 - I made my own protobuf encoder/decoder - less RAM and smaller binary (not using googles huge library)
@@ -143,7 +143,7 @@ print(json.dumps(decoded, indent=2))
 - I made my own QR code generator (mainly for fun, but its 10x smaller than qrcode library in LOC)
 - I made my own pysocks replacement, its just a little socket wrapper that adds socks5 udp layer
 - even wrote my own murmurhash3 function in python, just to avoid another dependency
-- endcord has multiple "levels", you pick what you need, lower levels lack features but have smaller binaries and can run on weird systems, higher levels have features that some users dont need and may use more RAM
+- donacord has multiple "levels", you pick what you need, lower levels lack features but have smaller binaries and can run on weird systems, higher levels have features that some users dont need and may use more RAM
 - python is stripped of unused modules then compiled with preferably clang and custom compiler args selected for maximum performance and smallest binary size (with PGO enabled)
 - some C libraries are also built with same compiler and configuration (numpy, pycryptodome, pynacl, rnnoise, libopus)
 - binary is built with nuitka which converts python to C (a lot of C) then compiles it, preferably with clang, and its getting better
@@ -151,11 +151,11 @@ print(json.dumps(decoded, indent=2))
 
 
 ## Recommended easy route for package maintainers
-To keep things simple, there is official install script for endcord. This script lets user choose how, where and what kind of endcord to install.  
-The easiest way to package endcord is to not package it at all, but instead package this bash install script, then maintain it.  
-The script can be found here: https://github.com/sparklost/endcord/blob/main/tools/install.sh  
+To keep things simple, there is official install script for donacord. This script lets user choose how, where and what kind of donacord to install.  
+The easiest way to package donacord is to not package it at all, but instead package this bash install script, then maintain it.  
+The script can be found here: https://github.com/sparklost/donacord/blob/main/tools/install.sh  
 
-Alternatively, if package repository allows it, fetch binaries from releases from official endcord repository. They contain all needed files like documentation, .desktop and icon.  
+Alternatively, if package repository allows it, fetch binaries from releases from official donacord repository. They contain all needed files like documentation, .desktop and icon.  
 If you wish to build actual binary for specific OS/distro, and package repository is not enforcing network isolation during build process, simply run build.py.
 In case network isolation is mandatory, and you wish to do it the hard way, here are the instructions:  
 
@@ -173,9 +173,9 @@ In case network isolation is mandatory, and you wish to do it the hard way, here
 - Linux system build dependencies when using nuitka (recommended): `clang` (or gcc), `patchelf` (DO NOT use v0.18.x).
 - Any python virtual environment manager can be used that can read dependencies from `pyproject.toml`, here `uv` is used by default.
 - Only python versions 3.12-3.15 can currently build binaries.
-- `uv sync --all-groups` - full endcord  
+- `uv sync --all-groups` - full donacord  
     Will install all dependencies from pyproject.toml under `dependencies`, `build`, and `media`.
-- `uv sync --group build` - endcord-lite  
+- `uv sync --group build` - donacord-lite  
     Will install all dependencies from pyproject.toml under `dependencies` and `build`.
 
 3. Check if numpy without openblas is already installed

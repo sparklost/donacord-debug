@@ -1,55 +1,64 @@
+## Syntax
+All numbers and indexes start from 1.  
+`[num]` means number of users choice.
+Anything preceded by `*` is optional. Eg. `*[num]` means number can be omitted.  
+`<@[user_id]>` can be inserted by mention assist, type `@some_username` and use assist to complete it.  
+`<#[channel_id]>` can be inserted by channel assist, type `#channel_name` and use assist to complete it.
+
 ## Commands
 - `goto <#[channel_id]>`  
     Go to specified channel/category/server from anywhere. If server or category is specified, they will be selected in tree.  
-- `view_pfp` / `view_pfp <@[user_id]>`  
+- `view_pfp *<@[user_id]>`  
     View profile picture of user from currently selected message or specified user.
-- `react` / `react [reaction]`  
+- `react *[reaction]`  
     Prompt to type reaction or send provided reaction to selected message.
-- `status` / `status [value]`  
+- `status *[value]`  
     Cycle statuses, or set it by specifying its type name or index.  
     Values: 1 - "online", 2 - "idle", 3 - "dnd", 4 - "invisible".
-- `open_link` / `open_link [num]`  
+- `open_link *[num]`  
     Open selected url in browser, prompt if there are multiple on same line.
-- `copy_link` / `copy_link [num]`  
+- `copy_link *[num]`  
     Copy selected url to clipboard, prompt if there are multiple on same line.
-- `download` / `download [num]`  
+- `download *[num]`  
     Download selected attachment.
-- `play` / `play [num]`  
+- `play *[num]`  
     Play selected attachment.
-- `search` / `search [query]`  
+- `search *[query]`  
     Show message search prompt or perform search with provided string.
-- `gif` / `gif [query]`  
+- `gif *[query]`  
     Show gif search prompt or perform gif search with provided string.
-- `upload` / `upload [path]`  
+- `upload *[path]`  
     Prompt for upload path, or provide it in command and start uploading.
-- `profile` / `profile <@[user_id]>`  
+- `profile_info *<@[user_id]>`  
     View profile info of user from currently selected message or specified user.
-- `channel` / `channel <#[channel_id]>`  
+- `channel_info *<#[channel_id]>`  
     View info of currently selected channel in tree or specified channel.
-- `summaries` / `summaries <#[channel_id]>`  
+- `summaries *<#[channel_id]>`  
     View summaries of currently active channel or specified channel.
-- `hide` / `hide <#[channel_id]>`  
+- `hide *<#[channel_id]>`  
     Prompt to hide selected channel in tree or specified channel.
-- `toggle_mute` / `toggle_mute <#[channel_id]>`  
+- `toggle_mute *<#[channel_id]>`  
     Mute/unmute selected item in tree or specified channel/category/guild.
-- `mark_as_read` / `mark_as_read <#[channel_id]>`  
+- `mark_as_read *<#[channel_id]>`  
     Mark selected or specified channel/category/guild/* item in tree as read. use `mark_as_read *` to mark entire current server as read.
 - `mark_as_unread`  
     Mark selected message as unread.
 - `copy_message`  
     Copy selected message contents to clipboard.
 - `copy_attachment`  
-    Download and copy selected attachment to clipboard. Only file reference is sent to clipboard, so if endcord is closed, file will likely be missing.  
+    Download and copy selected attachment to clipboard. Only file reference is sent to clipboard, so if donacord is closed, file will likely be missing.  
 - `spoil *[num]`  
     Reveal one-by-one spoiler in selected message or specific spoiler index (spoiler image index starts from 1000).
-- `copy_channel_link` / `copy_channel_link <#[channel_id]>`  
+- `copy_channel_link *<#[channel_id]>`  
     Copy link of selected channel in tree to clipboard, or from provided channel id.
 - `copy_message_link`  
     Copy link of selected message to clipboard.
-- `goto_mention` / `goto_mention [num]`  
+- `goto_mention [num]`  
     Go to channel/message mentioned in selected message.
 - `cancel *[download/1/upload/2/attachment/3]`  
     Cancel all downloads and/or uploads. Can use `cancel 1` or `cancel download`... Use just `cancel` to cancel both downloads and uploads.
+- `remove_attachment *[num]`  
+    remove selected attachment or embed. Attachment is not selected and there is more than one, index must be provided. Attachments and embeds are indexed together.
 - `external_edit`  
     Open external editor to type message in it.
 - `toggle_member_list`  
@@ -71,10 +80,10 @@
 - `pin_message`  
     Pin selected message to current channel.
 - `push_button [num/name]`  
-    Push button on interactive app message. Specify either button number or button name (case-insensitive).
-- `string_select [string]` / `string_select [num] [string]`  
-    Select a string on interactive app message. Strings are provided in assist window. Specify `[num]` if there are multiple string selects.
-- `toggle_tab` / `toggle_tab <#[channel_id]>`  
+    Push button on interactive app message. Specify either button index or button name (case-insensitive).
+- `string_select [string]` / `string_select [num]`  
+    Select a string on interactive app message. Strings are provided in assist window. Specify index if there are multiple string selects.
+- `toggle_tab *<#[channel_id]>`  
     Toggle tabbed state for selected channel (in tree) or specified channel.
 - `switch_tab [num/next/prev]`  
     Switch to specified tab by its number. Type `prev` or `next` to incrementally switch tab.
@@ -84,12 +93,12 @@
     If selected message is ongoing poll, vote for specified answer index.
 - `paste`  
     Try to paste image or file as attachment, or text to input line. Requires either media support (all platforms, no text) or `xclip`/`wl-clipboard` (Linux only).  
-- `record_voice_message` / `record_voice_message cancel`  
+- `record_voice_message *cancel`  
     Start/stop/cancel recording voice message, will send when stopped.
 - `insert_timestamp [time]`  
     Insert timestamp in input line, `[time]/[timestamp]` can be of formats: `YYYY-MM-DD-HH-mm`, `YYYY-MM-DD`, `HH:mm`, `HH:mm:SS` or a timestamp from assist.  
     Assist will accept time formats similar to discord. Eg.: `tomorrow 2PM`, `2 days ago 03:42 AM`, `in 2 w`...
-- `set_notifications ...` / `set_notifications <#[channel_id]> ...`  
+- `set_notifications *<#[channel_id]> ...`  
     Show and modify server/channel notification settings.
 - `custom_status [text]`  
     Set custom status text.
@@ -107,7 +116,7 @@
     Download specified custom emoji and show it in media player. If number or nothing is specified it will show emoji from selected line in chat.
 - `favorite_emoji [emoji]`  
     Add/remove specified emoji from local favorites. Favorites are saved in state file.
-- `play_in_native` / `play_in_native [num]`  
+- `play_in_native *[num]`  
     Play selected attachment in native media player, regardless of the `native_media_player` setting.
 - `voice_start_call`  
     Start voice call in currently open DM or join call in currently open voice channel.
@@ -146,7 +155,7 @@
     `duration` can be: `4w3d5h30m10s` where `w`is weeks, `d` is days..., can be used partially and mixed: `5h1w`. Default is 7 days and infinite uses.
 - `rename_folder [name]`  
     Rename selected folder in tree. Custom names are kept in state_profile_name.json in config dir.
-- `toggle_pinned` / `toggle_pinned <#[channel_id]>`
+- `toggle_pinned *<#[channel_id]>`
     Toggle pinned state for selected channel in tree.
 - `resize_popup_window [num/-1/+1]`  
     Resize popup window to specified number or incrementally by +/- 1. Use `extra_window_height` theme setting to persist it.
@@ -169,10 +178,10 @@
     Everything after these flags is considered as message content.  
 - `redraw`  
     Redraw UI if it ever gets messed up.
-- `switch_profile [name/number]`  
-    Switch to different local profile, as available in profile manager. Profiles will be shown in assist. Current session will be ended and new one will be initialized. Log will be cleaned because this completely restarts endcord.
+- `switch_profile [name/num]`  
+    Switch to different local profile, as available in profile manager. Profiles will be shown in assist. Current session will be ended and new one will be initialized. Log will be cleaned because this completely restarts donacord.
 - `check_for_updates *open`  
-    Check endcord and extensions for updates and optionally open github release for new endcord version.
+    Check donacord and extensions for updates and optionally open github release for new donacord version.
 - `install_extension *[url]`  
     Install extension from specified git url. Or use `repo_owner/repo_name`, which assumes github.  
     If url is not provided it will update all installed extensions.
@@ -204,9 +213,9 @@
 - `documentation`  
     Open documentation viewer.
 - `about`  
-    Show info about endcord.
+    Show info about donacord.
 - `quit`  
-    Quit endcord.
+    Quit donacord.
 
 
 ## Commands that can be used only in command-bindings

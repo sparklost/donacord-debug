@@ -1,5 +1,5 @@
-# endcord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
-# Source-available under the Endcord License. See LICENSE for terms.
+# donacord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
+# Source-available under the Donacord License. See LICENSE for terms.
 # Redistribution of modified versions is not permitted.
 
 import http.client
@@ -177,7 +177,7 @@ def generate_wide_ranged():
     ranges = merge_codepoints_to_ranges(wide)
 
     # build py file
-    path = os.path.expanduser("./endcord/wide_ranges.py")
+    path = os.path.expanduser("./donacord/wide_ranges.py")
     with open(path, "w", encoding="utf-8") as f:
         f.write(HEADER)
         f.write("\n")

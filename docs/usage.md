@@ -6,7 +6,7 @@ It allows logging in with standard email and password, 2fa, QR code, or to paste
 Each account is saved as "profile", it has custom "name" as identifier, and last date of usage is also stored.
 Profiles can be saved either in keyring or as plaintext json.
 Keyring is OS managed secure storage for secrets (like passwords and tokens) - recommended.
-Plaintext means that tokens will be saved non-encrypted in `profiles.json` file in endcord settings directory.
+Plaintext means that tokens will be saved non-encrypted in `profiles.json` file in donacord settings directory.
 Use plaintext mode only if keyring is not working.
 If keyring is not available or not working, plaintext mode is used by default.
 Profile manager will always automatically load last used profile.
@@ -17,10 +17,10 @@ Manager can be re-opened using `--manager` flag.
 - Email/phone number and password - credentials are used only while logging in and will never be kept in storage
 - Scan QR code - note that some terminals may fail to render QR code
 - Token - used to access Discord through your account without logging-in
-- Token as an argument: `endcord -t [YOUR_TOKEN]`, but note that it might get saved in your terminal history file
+- Token as an argument: `donacord -t [YOUR_TOKEN]`, but note that it might get saved in your terminal history file
 
 Email or QR code login may fail because captcha is requested by Discord. In that case first login and complete captcha through official client, from same IP address, then try again. If it still fails, then you'll have to use token method.
-If you want to check what is endcord doing with credentials, look in profile_manager.py and auth.py.
+If you want to check what is donacord doing with credentials, look in profile_manager.py and auth.py.
 **Do not share your token!**
 
 ### Channel Tree
@@ -142,29 +142,33 @@ If there are no posts in the forum (this will happen when switching to forum in 
 ### Spell corrections
 If spellchecker is enabled, press `Alt+[` to highlight previous misspelled word (`Alt+]` for next).  
 This will bring up spelling assist. Navigate it with Up/Down arrows and press enter to replace misspelled word with selected one.  
-First option will instead add this word to personal aspell dictionary, it can be found in endcord config dir, and easily edited with text editor.  
+First option will instead add this word to personal aspell dictionary, it can be found in donacord config dir, and easily edited with text editor.  
 Alternatively while spelling assist is active press any num key (0-9) to insert word with that index (0 will add to dictionary).  
-
-### Redraw
-If UI ever gets messed up, redraw it with command: press `Ctrl+/` then type `redraw`, and press `Enter` to execute it.
-
-### Terminal size
-Recommended terminal size for proper viewing is minimum 120 columns and 32 rows, for default theme.
 
 ### RPC
 For now RPC only supports Rich Presence over IPC, which means no subscriptions, join requests, lobby, etc.
 Because of this, some apps may not connect, misbehave or even error. If that happens, disable RPC in config.
-If this happens, more info about what is going on can be found in log, when endcord is in debug mode.
+If this happens, more info about what is going on can be found in log, when donacord is in debug mode.
 
 ### Game detection
 Game detection service is ON by default and can be disabled in config.
 Occasionally, it will download ~10MB json file, clean it up, and save it as ~1MB file. When this happens there will be small spike in CPU usage at startup.
 Games can be blacklisted using `game_detection_blacklist` command.
 
+### Scrollbar markers
+Scrollbar features various colored markers to indicate different things:
+- White line - position of selected line in the chat buffer (when line is outside of current view)
+- Orange line - positions of messages mentioning current user (@mention/@role/reply)
+- Green line - position of message that currently selected message is replying to
+- Red line - position of unreads separator line
+- Gap at the bottom - chat is scrolled so far up that chat bottom is no longer in current chat buffer
+- Red tip of at the gap - there are unread messages outside of the current chat buffer
+
 ### Theming
 Custom theme path can be provided with `-c [PATH_TO_THEME]` flag or in `config.ini`.
 Theme can also be changed in `config.ini` under section `[theme]`.
-Loading order: argument theme -> `config.ini` theme -> builtin default theme. There can be missing settings.
+Loading order: theme from file -> `config.ini` theme section -> builtin default theme.  
+If `theme_override = True` is set, then all options from theme section from config will override same options in theme from file.  
 If theme is not found at provided path, default theme will be written to it.
 If only file name is provided, without `.ini` extension, theme will be searched in `Themes` directory, see [Configuration](configuration.md) for path.
 Default themes are assumed to be drawn on dark terminal background (preferably black).
@@ -181,20 +185,20 @@ Note that original keybindings are not disabled and can be used from any mode. A
 Very large number of image and video formats are supported thanks to pillow and PyAV.
 All the visual media is converted to ASCII art that can be additionally configured in [theme](configuration.md#theme).
 But there is also setting in config to open media in external app (cross-system, will use default system app for that file format).
-"endcord-lite" (without voice calls and ASCII media support), can be built by specifying `--lite` flag to build script. Lite version is significantly smaller, cant make voice calls, but still can open media in external app.
+"donacord-lite" (without voice calls and ASCII media support), can be built by specifying `--lite` flag to build script. Lite version is significantly smaller, cant make voice calls, but still can open media in external app.
 
 ### Custom hosts
 Connecting to other discord-like instance can be configured in `config.ini` by setting `custom_host = ` to preferred host domain. Set to `None` to use default host (`discord.com`) or use `--custom-host=` command argument.
-But endcord may crash at any time. Further, each host may have different spam filters, so **use at your own risk** still applies.
-Whether endcord will work or crash depends on hosts api implementation, the more different from discord it is, greater is the risk of a crash. If endcord crashes - its hosts fault. Do not report bugs related to this.
+But donacord may crash at any time. Further, each host may have different spam filters, so **use at your own risk** still applies.
+Whether donacord will work or crash depends on hosts api implementation, the more different from discord it is, greater is the risk of a crash. If donacord crashes - its hosts fault. Do not report bugs related to this.
 
 ### Termux (android)
-Endcord can be run on android through termux app, but it cant be built.
+Donacord can be run on android through termux app, but it cant be built.
 To run it: first install python >= 3.12 and `uv`, then clone this repo, setup env to "MICRO" level: `python --nobuild --level=MICRO` (one time), and run it: `uv run main.py`.
 Setting up environment for higher levels will probably fail because these dependencies will have to be built for arm architecture.
-To enable android notifications simply run `pkg install termux-api` and install Termux:API app. Vibration is disabled by default, to enable it: run endcord at least once, then in Termux:Api notification settings enable vibration for endcord notifications.
-Notifications will work as ling as endcord is running, so it might be necessary for termux to "Acquire wakelock".
+To enable android notifications simply run `pkg install termux-api` and install Termux:API app. Vibration is disabled by default, to enable it: run donacord at least once, then in Termux:Api notification settings enable vibration for donacord notifications.
+Notifications will work as ling as donacord is running, so it might be necessary for termux to "Acquire wakelock".
 
 ### Extensions warning
-Extensions are enabled by default, and can be toggled in settings. But extension can modify almost everything in endcord, and can access your tokens. **Use extensions at your own risk!**
-To prevent extension injection (malware can modify endcord config and inject extension in extensions directory) - which is very unlikely, there is build script option: `--disable-extensions` which disables extension loading in the code itself, overriding config.
+Extensions are enabled by default, and can be toggled in settings. But extension can modify almost everything in donacord, and can access your tokens. **Use extensions at your own risk!**
+To prevent extension injection (malware can modify donacord config and inject extension in extensions directory) - which is very unlikely, there is build script option: `--disable-extensions` which disables extension loading in the code itself, overriding config.

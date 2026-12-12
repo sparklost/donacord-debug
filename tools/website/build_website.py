@@ -1,5 +1,5 @@
-# endcord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
-# Source-available under the Endcord License. See LICENSE for terms.
+# donacord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
+# Source-available under the Donacord License. See LICENSE for terms.
 # Redistribution of modified versions is not permitted.
 
 import argparse
@@ -8,7 +8,7 @@ import shutil
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WEBSITE_DIR = os.path.join(ROOT, "tools", "website")
-ICON = os.path.join(ROOT, "tools", "icons", "endcord.png")
+ICON = os.path.join(ROOT, "tools", "icons", "donacord.png")
 SCRIPT_TAG = '<script type="mpy" src="website.py"></script>'
 
 
@@ -28,7 +28,7 @@ def build(version, output, inline, bundle):
         shutil.copyfile(os.path.join(WEBSITE_DIR, "website.py"), os.path.join(output, "website.py"))
     with open(os.path.join(output, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
-    shutil.copyfile(ICON, os.path.join(output, "endcord.png"))
+    shutil.copyfile(ICON, os.path.join(output, "donacord.png"))
 
     # bundle markdown
     bundle_files = [
@@ -48,14 +48,14 @@ def build(version, output, inline, bundle):
         os.makedirs(os.path.dirname(destination), exist_ok=True)
         shutil.copyfile(src, destination)
 
-    print(f"Built endcord website {version} in {output} (inline: {inline}, bundled: {len(bundle_files)})")
+    print(f"Built donacord website {version} in {output} (inline: {inline}, bundled: {len(bundle_files)})")
 
 
 def parser():
     """Setup argument parser for CLI"""
     parser = argparse.ArgumentParser(
         prog="build_website.py",
-        description="build script for endcord website",
+        description="build script for donacord website",
         formatter_class=argparse.RawTextHelpFormatter,
         add_help=False,
     )

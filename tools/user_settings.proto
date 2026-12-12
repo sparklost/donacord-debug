@@ -1,6 +1,6 @@
 syntax = "proto3";
 import "google/protobuf/wrappers.proto";
-package endcord.user_settings.v1;
+package donacord.user_settings.v1;
 
 message UserSettings {
 

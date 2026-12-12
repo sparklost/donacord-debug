@@ -1,5 +1,5 @@
-# endcord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
-# Source-available under the Endcord License. See LICENSE for terms.
+# donacord - Copyright (C) 2025-2026 SparkLost. All Rights Reserved.
+# Source-available under the Donacord License. See LICENSE for terms.
 # Redistribution of modified versions is not permitted.
 
 import http.client
@@ -15,7 +15,7 @@ HEADER = f"""# {UTC_DATE}
 # Generated from: https://www.unicode.org/Public/emoji/latest/emoji-test.txt
 """
 SKIP_VARIATIONS = False
-APP_NAME = "endcord"
+APP_NAME = "donacord"
 VERSION = "1.6.1"
 HTTP_HEADER = {
     "User-Agent": APP_NAME + "/" + VERSION,   # required by github
@@ -191,7 +191,7 @@ def generate_emoji():
 
     # build json file
     print("Building json file")
-    path = os.path.expanduser("./endcord/emoji.json")
+    path = os.path.expanduser("./donacord/emoji.json")
     with open(path, "w", encoding="utf-8") as f:
         f.write("{\n")
         count = len(list_parsed)

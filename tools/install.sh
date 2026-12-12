@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 
 # run this script using cur or wgetl:
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/sparklost/endcord/main/tools/install.sh)"
-#   bash -c "$(wget -qO- https://raw.githubusercontent.com/sparklost/endcord/main/tools/install.sh)"
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/sparklost/donacord/main/tools/install.sh)"
+#   bash -c "$(wget -qO- https://raw.githubusercontent.com/sparklost/donacord/main/tools/install.sh)"
 # or download script then run it:
-#   wget https://raw.githubusercontent.com/sparklost/endcord/main/tools/install.sh
+#   wget https://raw.githubusercontent.com/sparklost/donacord/main/tools/install.sh
 #   bash install.sh
 
 set -e
 
 REPO_OWNER="sparklost"
-APP_NAME="endcord"
+APP_NAME="donacord"
 VERSION="1.6.1"
-VALID_NAMES=("endcord" "endcord-micro" "endcord-mini" "endcord-lite" "endcord-medium" "endcord-full" "endcord-gui")
+VALID_NAMES=("donacord" "donacord-micro" "donacord-mini" "donacord-lite" "donacord-medium" "donacord-full" "donacord-gui")
 APP_ID="com.${REPO_OWNER}.${APP_NAME}"
 
 RED=$'\033[1;31m'
@@ -52,9 +52,9 @@ Without options an interactive menu is shown. Every option given here
 will skip that matching step, so the script can be used non-interactively.
 
 ${BLUE}Action:${NC}
-  --install              install endcord
+  --install              install donacord
   --update               update the existing install
-  --uninstall            remove endcord
+  --uninstall            remove donacord
 
 ${BLUE}What to install:${NC}
   --binary               download official prebuilt binary (default)
@@ -135,7 +135,7 @@ while [[ $# -gt 0 ]]; do
         -y|--yes) AUTO_YES=true ;;
         --no-color) RED=""; GREEN=""; YELLOW=""; YELLOW_L=""; BLUE=""; PURPLE=""; CYAN=""; NC="" ;;
         -h|--help) usage; exit 0 ;;
-        -v|--version) echo -e "endcord-installer $VERSION"; exit 0 ;;
+        -v|--version) echo -e "donacord-installer $VERSION"; exit 0 ;;
         *) echo -e "${RED}Unknown option:${NC} $1"; usage; exit 1 ;;
     esac
     shift
@@ -226,8 +226,8 @@ if [[ -z "$ACTION" ]]; then
         BINARY=${BINARY:-1}
         [[ "$BINARY" =~ ^[qQ]$ ]] && exit 0
 
-        [[ "$BINARY" == "$((${#FOUND_BINS[@]} + 2))" ]] && { open_url "https://github.com/sparklost/endcord"; exit 0; }
-        [[ "$BINARY" == "$((${#FOUND_BINS[@]} + 3))" ]] && { open_url "https://github.com/sparklost/endcord/issues"; exit 0; }
+        [[ "$BINARY" == "$((${#FOUND_BINS[@]} + 2))" ]] && { open_url "https://github.com/sparklost/donacord"; exit 0; }
+        [[ "$BINARY" == "$((${#FOUND_BINS[@]} + 3))" ]] && { open_url "https://github.com/sparklost/donacord/issues"; exit 0; }
         [[ "$BINARY" == "$((${#FOUND_BINS[@]} + 4))" ]] && { open_url "https://discord.gg/judQSxw5K2"; exit 0; }
 
         if [[ "$BINARY" -le "${#FOUND_BINS[@]}" ]]; then
@@ -284,8 +284,8 @@ if [[ "$ACTION" == 3 ]]; then
     if [[ "$OTHER_IN_PREFIX" == false ]]; then
         rm -f "$PREFIX/share/applications/${APP_ID}.svg" 2>/dev/null || true
         rm -f "$PREFIX/share/icons/hicolor/scalable/apps/${APP_ID}.svg" 2>/dev/null || true
-        rm -rf "$PREFIX/share/doc/endcord" 2>/dev/null || true
-        rm -rf "$PREFIX/share/licenses/endcord" 2>/dev/null || true
+        rm -rf "$PREFIX/share/doc/donacord" 2>/dev/null || true
+        rm -rf "$PREFIX/share/licenses/donacord" 2>/dev/null || true
     else
         echo "Other installation(s) found under ${YELLOW_L}$PREFIX${NC}; keeping desktop, icon, and doc files"
     fi
@@ -339,7 +339,7 @@ if [[ -z "$MODE" ]]; then
     esac
 fi
 if [[ "$METHOD" == "1" && "$MODE_CHOICE" =~ ^[245]$ ]]; then
-    echo -e "${RED}Error:${NC} There is currently no available endcord binary for ${MODE} level"
+    echo -e "${RED}Error:${NC} There is currently no available donacord binary for ${MODE} level"
     exit 1
 fi
 if [[ "$OS" == "Darwin" && "$MODE" == "GUI" ]]; then
@@ -355,27 +355,27 @@ if [[ "$ACTION" == "1" && -n "$INSTALLED_PATH" ]]; then
     EXEC_CMD="$FINAL_BIN_NAME"
     if [[ "$FINAL_BIN_NAME" == *"-"* ]]; then
         SUFFIX="${FINAL_BIN_NAME#*-}"
-        [[ "$SUFFIX" == "gui" ]] && DISPLAY_NAME="Endcord GUI" || DISPLAY_NAME="Endcord $(tr '[:lower:]' '[:upper:]' <<< ${SUFFIX:0:1})${SUFFIX:1}"
+        [[ "$SUFFIX" == "gui" ]] && DISPLAY_NAME="Donacord GUI" || DISPLAY_NAME="Donacord $(tr '[:lower:]' '[:upper:]' <<< ${SUFFIX:0:1})${SUFFIX:1}"
     else
-        DISPLAY_NAME="Endcord"
+        DISPLAY_NAME="Donacord"
     fi
 else
     if [[ -z "$ADD_SUFFIX" && "$MODE" != "FULL" && "$ACTION" != "3" ]]; then
         echo ""
         echo "${CYAN}==>${NC} Install the binary as:"
-        echo -e "  ${CYAN}1)${NC} endcord"
-        echo -e "  ${CYAN}2)${NC} endcord-${MODE_LOWER}"
+        echo -e "  ${CYAN}1)${NC} donacord"
+        echo -e "  ${CYAN}2)${NC} donacord-${MODE_LOWER}"
         echo -en "Choice [${CYAN}1${NC}]: "
         read ADD_SUFFIX
         ADD_SUFFIX=${ADD_SUFFIX:-1}
     fi
     ADD_SUFFIX=${ADD_SUFFIX:-1}
     if [[ "$ADD_SUFFIX" == "2" ]]; then
-        EXEC_CMD="endcord-${MODE_LOWER}"
-        [[ "$MODE_LOWER" == "gui" ]] && DISPLAY_NAME="Endcord GUI" || DISPLAY_NAME="Endcord $(tr '[:lower:]' '[:upper:]' <<< ${MODE_LOWER:0:1})${MODE_LOWER:1}"
+        EXEC_CMD="donacord-${MODE_LOWER}"
+        [[ "$MODE_LOWER" == "gui" ]] && DISPLAY_NAME="Donacord GUI" || DISPLAY_NAME="Donacord $(tr '[:lower:]' '[:upper:]' <<< ${MODE_LOWER:0:1})${MODE_LOWER:1}"
     else
-        EXEC_CMD="endcord"
-        DISPLAY_NAME="Endcord"
+        EXEC_CMD="donacord"
+        DISPLAY_NAME="Donacord"
     fi
 fi
 
@@ -501,7 +501,7 @@ if [[ "$METHOD" == "2" ]]; then
     if [[ "$MODE" == "GUI" ]]; then
         python build.py --clean-uv --toggle-windowed
         python build.py --clean-uv --level FULL "${BUILD_ARGS[@]}"
-        BIN_PATH="./dist/endcord-gui"
+        BIN_PATH="./dist/donacord-gui"
     else
         BUILD_ARGS+=("--level" "$MODE")
         python build.py --clean-uv "${BUILD_ARGS[@]}"
@@ -558,9 +558,9 @@ if [[ -z "$BIN_PATH" || ! -f "$BIN_PATH" ]]; then
 fi
 if [[ -z "$FINAL_BIN_NAME" ]]; then
     if [[ "$MODE" == "FULL" || "$ADD_SUFFIX" == "1" ]]; then
-        FINAL_BIN_NAME="endcord"
+        FINAL_BIN_NAME="donacord"
     else
-        FINAL_BIN_NAME="endcord-${MODE_LOWER}"
+        FINAL_BIN_NAME="donacord-${MODE_LOWER}"
     fi
 fi
 echo -e "\n${CYAN}==>${NC} Installing to ${YELLOW_L}$INSTALL_DIR/$FINAL_BIN_NAME${NC}..."
@@ -572,7 +572,7 @@ $SUDO chmod +x "$INSTALL_DIR/$FINAL_BIN_NAME"
 # install .desktop and icon
 if [[ "$OS" == "Linux" && "$SKIP_DESKTOP" == false ]]; then
     DESKTOP_PATH=$(find "$SRC_DIR" -name "${APP_ID}.desktop" | head -n 1)
-    ICON_PATH=$(find "$SRC_DIR" -name "endcord.svg" | head -n 1)
+    ICON_PATH=$(find "$SRC_DIR" -name "donacord.svg" | head -n 1)
     if [[ -n "$DESKTOP_PATH" && -n "$ICON_PATH" ]]; then
         echo "Installing .desktop file and icon..."
         $SUDO mkdir -p "$SHARE_DIR/applications" "$SHARE_DIR/icons/hicolor/scalable/apps"

@@ -36,7 +36,7 @@ env:
   LINUX_USE_NUITKA: "true"
   LINUX_USE_CLANG: "true"
   # Windows
-  WIN_PYTHON_VERSION: "3.14"
+  WIN_PYTHON_VERSION: "3.15"
   WIN_CLANG_VERSION: "21.1.8"
   WIN_USE_NUITKA: "true"
   WIN_USE_CLANG: "false"   # https://github.com/Nuitka/Nuitka/issues/3621
@@ -147,28 +147,28 @@ jobs:
           uv run build.py --level=FULL "${args[@]}"
 
       - name: Make binaries executable
-        run: chmod +x ./dist/endcord ./dist/endcord-lite ./dist/endcord-gui || true
+        run: chmod +x ./dist/donacord ./dist/donacord-lite ./dist/donacord-gui || true
 
       - name: Archive artifacts
         shell: bash
         run: |
           version=${GITHUB_REF#refs/tags/}
           version=${version#refs/heads/}
-          extra="README.md LICENSE com.sparklost.endcord.desktop endcord.svg docs/*.md"
+          extra="README.md LICENSE com.sparklost.donacord.desktop donacord.svg docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
-          cp ../tools/com.sparklost.endcord.desktop ../tools/icons/endcord.svg .
+          cp ../tools/com.sparklost.donacord.desktop ../tools/icons/donacord.svg .
           # package FULL version
-          sed -i 's/^Name=.*/Name=Endcord/' com.sparklost.endcord.desktop
-          sed -i 's/^Exec=.*/Exec=endcord/' com.sparklost.endcord.desktop
-          tar -czf "endcord-$version-linux.tar.gz" endcord $extra
+          sed -i 's/^Name=.*/Name=Donacord/' com.sparklost.donacord.desktop
+          sed -i 's/^Exec=.*/Exec=donacord/' com.sparklost.donacord.desktop
+          tar -czf "donacord-$version-linux.tar.gz" donacord $extra
           # package LITE version
-          sed -i 's/^Name=.*/Name=Endcord Lite/' com.sparklost.endcord.desktop
-          sed -i 's/^Exec=.*/Exec=endcord-lite/' com.sparklost.endcord.desktop
-          tar -czf "endcord-lite-$version-linux.tar.gz" endcord-lite $extra
+          sed -i 's/^Name=.*/Name=Donacord Lite/' com.sparklost.donacord.desktop
+          sed -i 's/^Exec=.*/Exec=donacord-lite/' com.sparklost.donacord.desktop
+          tar -czf "donacord-lite-$version-linux.tar.gz" donacord-lite $extra
           # package GUI version
-          sed -i 's/^Name=.*/Name=Endcord GUI/' com.sparklost.endcord.desktop
-          sed -i 's/^Exec=.*/Exec=endcord-gui/' com.sparklost.endcord.desktop
-          tar -czf "endcord-gui-$version-linux.tar.gz" endcord-gui $extra
+          sed -i 's/^Name=.*/Name=Donacord GUI/' com.sparklost.donacord.desktop
+          sed -i 's/^Exec=.*/Exec=donacord-gui/' com.sparklost.donacord.desktop
+          tar -czf "donacord-gui-$version-linux.tar.gz" donacord-gui $extra
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -216,41 +216,41 @@ jobs:
         with:
           version: ${{ env.WIN_CLANG_VERSION }}
 
-      # - uses: ilammy/msvc-dev-cmd@v1
-      # - name: Build windows-curses wheel
-      #   shell: bash
-      #   run: |
-      #     git clone https://github.com/zephyrproject-rtos/windows-curses
-      #     cd windows-curses
-      #     git fetch origin pull/88/head:pr88
-      #     git checkout pr88
-      #     git submodule update --init --recursive
-      #     (cd PDCurses/wincon && nmake -f Makefile.vc WIDE=y UTF8=y)
-      #     uv build --wheel -o "$GITHUB_WORKSPACE/wheels"
-      #     cd ..
-      #     wheel=$(ls wheels/windows_curses-*.whl)
-      #     python - "$wheel" <<'EOF'
-      #     import re, sys
-      #     text = open("pyproject.toml", encoding="utf-8").read()
-      #     text = re.sub(r'git = "[^"]*", rev = "[^"]*"', f'path = "{sys.argv[1]}"', text)
-      #     open("pyproject.toml", "w", encoding="utf-8").write(text)
-      #     EOF
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build windows-curses wheel
+        shell: bash
+        run: |
+          git clone https://github.com/zephyrproject-rtos/windows-curses
+          cd windows-curses
+          git fetch origin pull/88/head:pr88
+          git checkout pr88
+          git submodule update --init --recursive
+          (cd PDCurses/wincon && nmake -f Makefile.vc WIDE=y UTF8=y)
+          uv build --wheel -o "$GITHUB_WORKSPACE/wheels"
+          cd ..
+          wheel=$(ls wheels/windows_curses-*.whl)
+          python - "$wheel" <<'EOF'
+          import re, sys
+          text = open("pyproject.toml", encoding="utf-8").read()
+          text = re.sub(r'git = "[^"]*", rev = "[^"]*"', f'path = "{sys.argv[1]}"', text)
+          open("pyproject.toml", "w", encoding="utf-8").write(text)
+          EOF
 
-      # - name: Run build script [FULL]
-      #   shell: bash
-      #   run: |
-      #     args=()
-      #     [[ "${WIN_USE_NUITKA}" == "true" ]] && args+=("--nuitka")
-      #     [[ "${WNDOWS_USE_CLANG}" != "true" ]] && args+=("--noclang")
-      #     uv run build.py --level=FULL "${args[@]}"
-      #
-      # - name: Run build script [LITE]
-      #   shell: bash
-      #   run: |
-      #     args=()
-      #     [[ "${WIN_USE_NUITKA}" == "true" ]] && args+=("--nuitka")
-      #     [[ "${WNDOWS_USE_CLANG}" != "true" ]] && args+=("--noclang")
-      #     uv run build.py --level=LITE "${args[@]}"
+      - name: Run build script [FULL]
+        shell: bash
+        run: |
+          args=()
+          [[ "${WIN_USE_NUITKA}" == "true" ]] && args+=("--nuitka")
+          [[ "${WNDOWS_USE_CLANG}" != "true" ]] && args+=("--noclang")
+          uv run build.py --level=FULL "${args[@]}"
+
+      - name: Run build script [LITE]
+        shell: bash
+        run: |
+          args=()
+          [[ "${WIN_USE_NUITKA}" == "true" ]] && args+=("--nuitka")
+          [[ "${WNDOWS_USE_CLANG}" != "true" ]] && args+=("--noclang")
+          uv run build.py --level=LITE "${args[@]}"
 
       - name: Run build script [GUI]
         shell: bash
@@ -261,22 +261,22 @@ jobs:
           uv run build.py --toggle-windowed
           uv run build.py --level=FULL "${args[@]}"
 
-      # - name: Archive artifacts
-      #   shell: bash
-      #   run: |
-      #     version=${GITHUB_REF#refs/tags/}
-      #     version=${version#refs/heads/}
-      #     extra="README.md LICENSE docs/*.md"
-      #     cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
-      #     7z a "endcord-$version-windows.zip" endcord.exe $extra
-      #     7z a "endcord-lite-$version-windows.zip" endcord-lite.exe $extra
-      #     7z a "endcord-gui-$version-windows.zip" endcord-gui.exe $extra
+      - name: Archive artifacts
+        shell: bash
+        run: |
+          version=${GITHUB_REF#refs/tags/}
+          version=${version#refs/heads/}
+          extra="README.md LICENSE  docs/*.md"
+          cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
+          7z a "donacord-$version-windows.zip" donacord.exe $extra
+          7z a "donacord-lite-$version-windows.zip" donacord-lite.exe $extra
+          7z a "donacord-gui-$version-windows.zip" donacord-gui.exe $extra
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
           name: dist-windows
-          path: ./dist/*.exe
+          path: ./dist/*.zip
           compression-level: 0
 
       - name: Cancel workflow on failure
@@ -338,18 +338,18 @@ jobs:
           uv run build.py --level=LITE "${args[@]}"
 
       - name: Make binaries executable
-        run: chmod +x ./dist/endcord ./dist/endcord-lite ./dist/endcord-gui || true
+        run: chmod +x ./dist/donacord ./dist/donacord-lite ./dist/donacord-gui || true
 
       - name: Archive artifacts
         shell: bash
         run: |
           version=${GITHUB_REF#refs/tags/}
           version=${version#refs/heads/}
-          extra="README.md LICENSE com.sparklost.endcord.desktop endcord.svg docs/*.md"
+          extra="README.md LICENSE com.sparklost.donacord.desktop donacord.svg docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
-          cp ../tools/com.sparklost.endcord.desktop ../tools/icons/endcord.svg .
-          zip "endcord-$version-macos-arm64.zip" endcord $extra
-          zip "endcord-lite-$version-macos-arm64.zip" endcord-lite $extra
+          cp ../tools/com.sparklost.donacord.desktop ../tools/icons/donacord.svg .
+          zip "donacord-$version-macos-arm64.zip" donacord $extra
+          zip "donacord-lite-$version-macos-arm64.zip" donacord-lite $extra
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -417,18 +417,18 @@ jobs:
           uv run build.py --level=LITE "${args[@]}"
 
       - name: Make binaries executable
-        run: chmod +x ./dist/endcord ./dist/endcord-lite ./dist/endcord-gui || true
+        run: chmod +x ./dist/donacord ./dist/donacord-lite ./dist/donacord-gui || true
 
       - name: Archive artifacts
         shell: bash
         run: |
           version=${GITHUB_REF#refs/tags/}
           version=${version#refs/heads/}
-          extra="README.md LICENSE com.sparklost.endcord.desktop endcord.svg docs/*.md"
+          extra="README.md LICENSE com.sparklost.donacord.desktop donacord.svg docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
-          cp ../tools/com.sparklost.endcord.desktop ../tools/icons/endcord.svg .
-          zip "endcord-$version-macos-x86_64.zip" endcord $extra
-          zip "endcord-lite-$version-macos-x86_64.zip" endcord-lite $extra
+          cp ../tools/com.sparklost.donacord.desktop ../tools/icons/donacord.svg .
+          zip "donacord-$version-macos-x86_64.zip" donacord $extra
+          zip "donacord-lite-$version-macos-x86_64.zip" donacord-lite $extra
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
