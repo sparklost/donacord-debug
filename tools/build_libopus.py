@@ -9,6 +9,8 @@ import sys
 import tarfile
 import urllib.request
 
+DEBUG = False
+
 LIB_NAMES = ("libopus.so", "libopus.dylib", "libopus-0.dll", "libopus.dll", "opus.dll")
 
 
@@ -25,15 +27,16 @@ def download(url, dest_path):
 def get_env():
     """Environment for build commands, without foreign flag variables on windows"""
     env = os.environ.copy()
-    if sys.platform == "win32":
+    if sys.platform in ("win32", "darwin"):
         for name in ("CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS"):
             env.pop(name, None)
     return env
 
 
-def run(cmd, cwd, silent=False):
+def run(cmd, cwd, env=None, silent=False):
     """Run command and show its output on failure"""
-    result = subprocess.run(cmd, cwd=cwd, env=get_env(), capture_output=True, text=True, check=False)
+    env = get_env() if env is None else env
+    result = subprocess.run(cmd, cwd=cwd, env=env, capture_output=not DEBUG, text=True, check=False)
     if result.returncode != 0 and not silent:
         print(result.stdout)
         print(result.stderr)
@@ -58,7 +61,7 @@ def build_libopus(build_dir="", opus_version="1.5.2"):
     with tarfile.open(save_path, "r:gz") as tar:
         tar.extractall(path=build_dir, filter="data")
 
-    print("  Compiling libopus library")
+    print("  Compiling opus library")
     jobs = str(os.cpu_count() or 1)
     if shutil.which("cmake"):
         try:
@@ -68,7 +71,7 @@ def build_libopus(build_dir="", opus_version="1.5.2"):
                 "-DBUILD_SHARED_LIBS=ON",
                 "-DOPUS_BUILD_PROGRAMS=OFF",
                 "-DOPUS_BUILD_TESTING=OFF",
-            ], working_dir, silent=True)
+            ], working_dir)
             run(["cmake", "--build", "cmake_build", "--config", "Release", "-j", jobs], working_dir)
             return find_library(os.path.join(working_dir, "cmake_build"))
         except (subprocess.CalledProcessError, OSError):

@@ -265,7 +265,10 @@ def prepare_message(message):
         poll = None
 
     # embeds and attachments
-    embeds, message["content"] = prepare_embeds(message["embeds"], message["content"])
+    embeds, new_content = prepare_embeds(message["embeds"], message["content"])
+    if message["content"] and not new_content:
+        message["original"] = message["content"]
+    message["content"] = new_content
     for attachment in message["attachments"]:
         name = attachment["filename"]
         if attachment.get("title"):

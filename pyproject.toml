@@ -11,7 +11,7 @@ dependencies = [
     "soundcard>=0.4.6",
     "soundfile>=0.14.0",
     "numpy>=2.5.5",
-    "pycryptodome>=4.7.0",
+    "pycryptodome>=4.8.0",
     "pywin32>=312; sys_platform == 'win32'",
     "pywin32-ctypes>=0.2.3; sys_platform == 'win32'",
     "windows-curses>=2.4.2; sys_platform == 'win32'",
@@ -27,7 +27,7 @@ build = [
     "pyinstaller>=6.22.3",
 ]
 media = [
-    "av==19.1.0",
+    "av==19.1.0",   # test build after updating
     "dave-py>=1.1.0",
     "pillow>=13.0.0",
     "pynacl>=1.6.2",

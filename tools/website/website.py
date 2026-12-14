@@ -26,10 +26,13 @@ PAGES = [
     (" - Dev notes", "https://raw.githubusercontent.com/sparklost/donacord/main/.github/CONTRIBUTING.md"),
 ]
 REPO_URL = "https://github.com/sparklost/donacord"
+EXTENSIONS_URL = "https://github.com/topics/donacord-extension"
+DONAFLUX_URL = "https://github.com/sparklost/donaflux"
 RELEASES_URL = "https://github.com/sparklost/donacord/releases"
 INSTALL_CMD = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/sparklost/donacord/main/tools/install.sh)"'
 DISCORD_URL = "https://discord.gg/judQSxw5K2"
 BUG_URL = "https://github.com/sparklost/donacord/issues"
+NIGHTLY_URL = "https://github.com/donacord/donacord-nightly/releases"
 RPC_URL = "https://github.com/sparklost/donacord-rpc"
 DONATE_URL = "https://ko-fi.com/sparklost"
 HOME_MD = f"""Hi! I don't know how to make websites. I only know how to make TUIs, so you get this instead.
@@ -40,19 +43,21 @@ HOME_MD = f"""Hi! I don't know how to make websites. I only know how to make TUI
 
 - [Read the README]({PAGES[1][1]})
 - [Browse the Wiki]({PAGES[2][1]})
-- [Explore Donacord Extensions]({PAGES[3][1]})
-- [Download a Binary]({RELEASES_URL}) — GitHub Releases
+- [Explore Donacord Extensions]({EXTENSIONS_URL})
+- [Donaflux Extension]({DONAFLUX_URL}) - Fluxer support
 
 ### Installation
 
-Copy and run the installer for Linux / MacOS: [donacord-installer.sh](copy:install)
+- [Download a Binary]({RELEASES_URL})
+- [Nightly Releases]({NIGHTLY_URL})
+- [donacord-installer.sh](copy:install) - Copy and run the installer for Linux/MacOS
 
 ### Community & Development
 
 - [Source Code]({REPO_URL})
 - [Report a Bug]({BUG_URL})
 - [Join the Official Discord]({DISCORD_URL})
-- [Donacord-RPC]({RPC_URL}) — the miniature RPC-only client
+- [Donacord-RPC]({RPC_URL}) — Miniature RPC-only client
 
 ### Support the Project
 
@@ -455,7 +460,9 @@ def on_click(e):
 
     elif a.getAttribute("data-copy"):   # copy to clipboard
         e.preventDefault()
-        window.navigator.clipboard.writeText(INSTALL_CMD)
+        # show the command instead of copying to clipboard, ublock doesnt like this
+        # window.navigator.clipboard.writeText(INSTALL_CMD)
+        window.prompt("Copy the installer command:", INSTALL_CMD)
 
     elif a.getAttribute("href").startswith("#"):   # go to this file anchor
         e.preventDefault()

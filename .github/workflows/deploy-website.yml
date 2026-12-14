@@ -1,3 +1,4 @@
+
 name: Deploy Website
 run-name: ${{ github.workflow }} for ${{ github.ref_name }}
 
@@ -14,8 +15,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -24,22 +23,15 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Build website
+      - name: Trigger website deployment
         env:
+          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
           VERSION: ${{ github.event.inputs.version || github.ref_name }}
-        run: python3 tools/website/build_website.py "$VERSION" --out build/website --bundle
-
-      - uses: actions/configure-pages@v6
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: build/website
-
-      - id: deployment
-        uses: actions/deploy-pages@v5
+          SOURCE_REF: ${{ github.ref }}
+        run: |
+          gh workflow run deploy.yml \
+            --repo donacord/donacord.github.io \
+            --ref main \
+            -f version="$VERSION" \
+            -f source_ref="$SOURCE_REF"

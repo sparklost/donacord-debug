@@ -1870,7 +1870,8 @@ class Donacord:
                     self.reset_states(replying=bool(self.replying["id"]))
                     self.editing = message["id"]
                     self.add_to_store(self.active_channel["channel_id"], input_text)
-                    self.restore_input_text = (utils.demojize(message["content"], safe=True), "edit1")
+                    message_content = message.get("original") or message["content"]
+                    self.restore_input_text = (utils.demojize(message_content, safe=True), "edit1")
                     self.update_status_line()
                     self.tui.input_select_start = None
 
@@ -4699,7 +4700,7 @@ class Donacord:
                 bkp_path = self.config["config_path"]
                 if self.config["theme_path"]:   # theme is in separate file
                     self.config["config_path"] = self.config["theme_path"]
-                need_restart = settings.main_tui(screen, config, defaults.theme, title="Theme")
+                need_restart = settings.main_tui(screen, self.config, defaults.theme, title="Theme")
                 self.config["config_path"] = bkp_path
             elif ui == 3:   # keybinding
                 from donacord import keybinding_settings
@@ -5302,7 +5303,7 @@ class Donacord:
         for message in self.messages:
             if message["user_id"] == self.my_id:
                 message_id = message["id"]
-                content = message["content"]
+                content = message.get("original") or message["content"]
                 break
         else:
             return

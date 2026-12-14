@@ -28,6 +28,7 @@ match_youtube = re.compile(r"(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch
 match_emoji = re.compile(r"(?<!\\):[^:\s]+:")
 EMOJI_DATA = {}   # delayed load for faster startup
 THREAD_EXCEPTION = ""
+GIT_COMMIT = ""
 
 
 def get_executable():
@@ -188,7 +189,12 @@ def get_build_info(cythonized, uses_gtkcurses, support_image, support_media, sup
         else:
             curses_ver = "Unknown"
         curses_module = curses.version.decode()
-    return f"Python {version}{custom_build} on {sys.platform}\n  ncurses {curses_ver} (module v{curses_module}) \n  Features: {", ".join(build_info)}"
+    return (
+        f"Python {version}{custom_build} on {sys.platform}\n"
+        f"  ncurses {curses_ver} (module v{curses_module})\n"
+        f"  Features: {", ".join(build_info)}"
+        + (f"\n  Git comit: {GIT_COMMIT}" if GIT_COMMIT else "")
+    )
 
 
 def remove_args(cmd, *args):

@@ -16,14 +16,14 @@
 Donacord is a third-party feature rich Discord client, running entirely in terminal (or in its own GTK3 window).  
 Built with Python and ncurses, Donacord delivers a lightweight yet powerful experience without compromising on performance ([Python performance misconceptions](docs/faq.md#note-on-python-performance-misconceptions)).
 Beyond its built-in features, Donacord provides a powerful extension API, allowing users to extend its functionality and even create real Discord bots.
-[More screenshots](https://github.com/sparklost/donacord/blob/main/.github/screenshots.md).  
+[More screenshots](https://github.com/sparklost/donacord/blob/main/.github/screenshots.md). [Nightly releases](https://github.com/donacord/donacord-nightly/releases).  
 Official donacord will always stay **purely human project**.  
 Donacord is source-available licensed, and thus not open source, more details [here](docs/faq.md#source-available-license).
 
 
 ## Features
 - Extremely low CPU and RAM usage (see [RAM usage](docs/faq.md#ram-usage))
-- Discord, [Spacebar](https://spacebar.chat/) (native) and [fluxer](https://fluxer.com/) (through [extension](https://github.com/sparklost/endflux)) support
+- Discord, [Spacebar](https://spacebar.chat/) (native) and [fluxer](https://fluxer.com/) (through [extension](https://github.com/sparklost/donaflux)) support
 - Vim-mode
 - Integrated RPC (only Rich Presence) and game detection
 - Mouse controls
@@ -121,6 +121,8 @@ Donacord is source-available licensed, and thus not open source, more details [h
     - The script interactively manages multiple installations, install/build/modify/uninstall
 - Pre-built binaries are available in releases  
     Binaries are built on Ubuntu-like distro with `--custom-python --nuitka` build script options with clang, meaning they are maximally optimized.
+- Nightly releases  
+    Available [here](https://github.com/donacord/donacord-nightly/releases). Nightly releases are more recent, usually much more stable, with new feature, but also bleeding-edge. 
 - Arch Linux (AUR):
     - `yay -S donacord-installer` - same install script as explained above
     - `yay -S donacord` - full version with media and video stream support, larger executable

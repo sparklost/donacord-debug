@@ -5,6 +5,31 @@ on:
     tags:
       - '[0-9]*.[0-9]*.[0-9]*'
 
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+      version:
+        type: string
+      build_linux:
+        type: boolean
+        default: true
+      build_windows:
+        type: boolean
+        default: true
+      build_macos_arm:
+        type: boolean
+        default: true
+      build_macos_intel:
+        type: boolean
+        default: true
+      create_release:
+        type: boolean
+        default: false
+      use_cache:
+        type: boolean
+        default: false
+
   workflow_dispatch:
     inputs:
       build_linux:
@@ -27,6 +52,10 @@ on:
         description: 'Draft Release'
         type: boolean
         default: true
+      use_cache:
+        description: 'Use Nuitka and Python cache'
+        type: boolean
+        default: false
 
 env:
   PYTHONUNBUFFERED: "1"
@@ -61,13 +90,27 @@ jobs:
     permissions:
       contents: read
       actions: write
+    env:
+      NUITKA_CACHE_DIR: ${{ github.workspace }}/.nuitka-cache
+      CCACHE_MAXSIZE: "2G"
     steps:
       - uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.ref && 'sparklost/donacord' || github.repository }}
+          ref: ${{ inputs.ref }}
+
+      - name: Cache Nuitka
+        if: inputs.use_cache
+        uses: actions/cache@v6
+        with:
+          path: .nuitka-cache
+          key: nuitka-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nuitka-linux-
 
       - name: Install system dependencies
         run: |
           sudo apt update --fix-missing
-          sudo apt install -y patchelf ccache lld build-essential libssl-dev zlib1g-dev \
+          sudo apt install -y patchelf ccache lld build-essential nasm libssl-dev zlib1g-dev \
             libbz2-dev libreadline-dev libsqlite3-dev wget curl libncursesw5-dev \
             xz-utils tk-dev libffi-dev liblzma-dev \
             pkg-config libgirepository-2.0-dev libcairo2-dev gir1.2-gtk-3.0 gir1.2-pango-1.0
@@ -102,18 +145,39 @@ jobs:
             sudo sed -i -E 's/(\+[0-9a-f~exp]+[-[0-9a-f~exp\.]*)//g' "$VERSION_FILE"
           fi
 
-      - name: Build custom Python
+      - name: Get ncurses version
         shell: bash
         run: |
-          chmod +x ./tools/build_python.sh
           CURSES_VERSION=$(sed -n '/^\[build\]/,/^\[/p' pyproject.toml | grep '^curses_tag' | cut -d '"' -f 2)
           if [ -z "$CURSES_VERSION" ]; then
             echo "Error: Could not extract curses_tag from pyproject.toml"
             exit 1
           fi
+          echo "CURSES_VERSION=$CURSES_VERSION" >> $GITHUB_ENV
+
+      - name: Restore Python cache
+        id: python-cache
+        if: inputs.use_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cpython
+          key: cpython-linux-${{ env.LINUX_PYTHON_VERSION }}-${{ env.CURSES_VERSION }}
+
+      - name: Build custom Python
+        if: steps.python-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          chmod +x ./tools/build_python.sh
           args=("${LINUX_PYTHON_VERSION}")
           [[ "${LINUX_USE_CLANG}" == "true" ]] && args+=("clang")
           ./tools/build_python.sh "${args[@]}" curses "$CURSES_VERSION"
+
+      - name: Save Python cache
+        if: inputs.use_cache && steps.python-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .cpython
+          key: ${{ steps.python-cache.outputs.cache-primary-key }}
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.0
@@ -152,8 +216,7 @@ jobs:
       - name: Archive artifacts
         shell: bash
         run: |
-          version=${GITHUB_REF#refs/tags/}
-          version=${version#refs/heads/}
+          version=${{ inputs.version || github.ref_name }}
           extra="README.md LICENSE com.sparklost.donacord.desktop donacord.svg docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
           cp ../tools/com.sparklost.donacord.desktop ../tools/icons/donacord.svg .
@@ -178,10 +241,11 @@ jobs:
           compression-level: 0
 
       - name: Cancel workflow on failure
-        if: failure() && github.event_name == 'push'
+        if: failure() && (github.event_name == 'push' || inputs.ref)
         run: gh run cancel ${{ github.run_id }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
 
 
   build-windows:
@@ -191,8 +255,21 @@ jobs:
     permissions:
       contents: read
       actions: write
+    env:
+      NUITKA_CACHE_DIR: ${{ github.workspace }}/.nuitka-cache
     steps:
       - uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.ref && 'sparklost/donacord' || github.repository }}
+          ref: ${{ inputs.ref }}
+
+      - name: Cache Nuitka
+        if: inputs.use_cache
+        uses: actions/cache@v6
+        with:
+          path: .nuitka-cache
+          key: nuitka-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nuitka-windows-
 
       - name: Install system dependencies
         shell: bash
@@ -241,7 +318,7 @@ jobs:
         run: |
           args=()
           [[ "${WIN_USE_NUITKA}" == "true" ]] && args+=("--nuitka")
-          [[ "${WNDOWS_USE_CLANG}" != "true" ]] && args+=("--noclang")
+          [[ "${WIN_USE_CLANG}" != "true" ]] && args+=("--noclang")
           uv run build.py --level=FULL "${args[@]}"
 
       - name: Run build script [LITE]
@@ -249,7 +326,7 @@ jobs:
         run: |
           args=()
           [[ "${WIN_USE_NUITKA}" == "true" ]] && args+=("--nuitka")
-          [[ "${WNDOWS_USE_CLANG}" != "true" ]] && args+=("--noclang")
+          [[ "${WIN_USE_CLANG}" != "true" ]] && args+=("--noclang")
           uv run build.py --level=LITE "${args[@]}"
 
       - name: Run build script [GUI]
@@ -257,15 +334,14 @@ jobs:
         run: |
           args=()
           [[ "${WIN_USE_NUITKA}" == "true" ]] && args+=("--nuitka")
-          [[ "${WNDOWS_USE_CLANG}" != "true" ]] && args+=("--noclang")
+          [[ "${WIN_USE_CLANG}" != "true" ]] && args+=("--noclang")
           uv run build.py --toggle-windowed
           uv run build.py --level=FULL "${args[@]}"
 
       - name: Archive artifacts
         shell: bash
         run: |
-          version=${GITHUB_REF#refs/tags/}
-          version=${version#refs/heads/}
+          version=${{ inputs.version || github.ref_name }}
           extra="README.md LICENSE  docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
           7z a "donacord-$version-windows.zip" donacord.exe $extra
@@ -280,10 +356,11 @@ jobs:
           compression-level: 0
 
       - name: Cancel workflow on failure
-        if: failure() && github.event_name == 'push'
+        if: failure() && (github.event_name == 'push' || inputs.ref)
         run: gh run cancel ${{ github.run_id }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
 
 
   build-macos-arm:
@@ -295,6 +372,9 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.ref && 'sparklost/donacord' || github.repository }}
+          ref: ${{ inputs.ref }}
 
       - name: Install system dependencies
         run: |
@@ -343,8 +423,7 @@ jobs:
       - name: Archive artifacts
         shell: bash
         run: |
-          version=${GITHUB_REF#refs/tags/}
-          version=${version#refs/heads/}
+          version=${{ inputs.version || github.ref_name }}
           extra="README.md LICENSE com.sparklost.donacord.desktop donacord.svg docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
           cp ../tools/com.sparklost.donacord.desktop ../tools/icons/donacord.svg .
@@ -359,10 +438,11 @@ jobs:
           compression-level: 0
 
       - name: Cancel workflow on failure
-        if: failure() && github.event_name == 'push'
+        if: failure() && (github.event_name == 'push' || inputs.ref)
         run: gh run cancel ${{ github.run_id }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
 
 
   build-macos-intel:
@@ -374,6 +454,9 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.ref && 'sparklost/donacord' || github.repository }}
+          ref: ${{ inputs.ref }}
 
       - name: Install system dependencies
         run: |
@@ -422,8 +505,7 @@ jobs:
       - name: Archive artifacts
         shell: bash
         run: |
-          version=${GITHUB_REF#refs/tags/}
-          version=${version#refs/heads/}
+          version=${{ inputs.version || github.ref_name }}
           extra="README.md LICENSE com.sparklost.donacord.desktop donacord.svg docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
           cp ../tools/com.sparklost.donacord.desktop ../tools/icons/donacord.svg .
@@ -438,10 +520,11 @@ jobs:
           compression-level: 0
 
       - name: Cancel workflow on failure
-        if: failure() && github.event_name == 'push'
+        if: failure() && (github.event_name == 'push' || inputs.ref)
         run: gh run cancel ${{ github.run_id }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
 
 
   draft-release:

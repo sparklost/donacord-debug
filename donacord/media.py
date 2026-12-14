@@ -805,6 +805,9 @@ class TerminalMedia():
                     if not video_support:
                         self.run = False
                         self.playing = False
+                        if self.external:
+                            print("Cant play video: No video support", file=sys.stderr)
+                            sys.exit(1)
                         return True
                     self.media_type = "video"
                     self.start_ui_thread(loop)

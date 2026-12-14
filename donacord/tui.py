@@ -321,7 +321,7 @@ class TUI():
         self.scrollbar_marker = config["scrollbar_marker"]
 
         # switch thin cursor
-        self.bar_cursor = config["cursor_bar"] and (sys.platform != "win32" or uses_gtkcurses)
+        self.bar_cursor = config["cursor_bar"]
         if self.bar_cursor:
             curses.curs_set(0)
             set_cursor(2 if self.vim_mode else 6)

@@ -3,6 +3,7 @@
 # Redistribution of modified versions is not permitted.
 
 import argparse
+import glob
 import importlib.metadata
 import importlib.util
 import json
@@ -26,7 +27,6 @@ CUSTOM_CFLAGS = [
     "-fvisibility=hidden",
     # "-flto=thin",
 ]
-CUSTOM_CXXFLAGS = CUSTOM_CFLAGS
 CUSTOM_LDFLAGS = [
     "-Wl,-s",
     "-Wl,-O1",
@@ -36,6 +36,7 @@ CUSTOM_LDFLAGS = [
     "-Wl,--exclude-libs,ALL",
     # "-flto=thin",
 ]
+NUMPY_SIMD = False   # disabling avx since numpy is not hot in the code
 UNSAFE_FLAGS = [   # unsafe to use when building some libraries
     "-fvisibility=hidden",
 ]
@@ -415,8 +416,10 @@ def print_env_info():
         iprint(f"Git Commit   : {commit}")
         iprint(f"Git Branch   : {branch}")
         iprint(f"Modified     : {"Yes" if status else "No"}")
+        return commit if commit else None
     except Exception:
         iprint("Git Info     : Not a git repository or git not installed")
+        return None
 
 
 def check_deps(*deps):
@@ -544,8 +547,8 @@ def get_cython_bins(directory="donacord_cython", startswith=None):
 
 
 def get_rplative_lib(name, directory="donacord"):
-    """Get relative path of rnnoise library in given directory"""
-    for filename in (f"{name}.so", f"{name}.dll", f"{name}librnnoise.dylib"):
+    """Get relative path of binary library in given directory"""
+    for filename in (f"{name}.so", f"{name}.dll", f"{name}.dylib"):
         path = os.path.join(directory, filename)
         if os.path.exists(path):
             return path
@@ -809,6 +812,27 @@ def enable_extensions(enable=True, check_only=False, silent=False):
         fprint(f"Extensions are {"enabled" if enable else "disabled"}!")
 
 
+def set_git_commit(commit, length=8):
+    """Set GIT_COMMIT in scanutils.py to commit truncated to length chars."""
+    if commit is None:
+        return
+    target = f'GIT_COMMIT = "{commit[:length]}"\n'
+    path = "./donacord/utils.py"
+    with open(path, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+    changed = False
+    for num, line in enumerate(lines):
+        if line.startswith("GIT_COMMIT = "):
+            if line == target:
+                break
+            lines[num] = target
+            changed = True
+            break
+    if changed:
+        with open(path, "w", encoding="utf-8") as f:
+            f.writelines(lines)
+
+
 def download_font(url, save_dir):
     """Download font to current dir from given url"""
     import urllib.request
@@ -841,7 +865,7 @@ def setup_compiler(clang, clear=False, overwrite=False, cflags=[], ldflags=[], c
     custom_cflags = [item for item in CUSTOM_CFLAGS if item not in unsafe_flags and not (skip_mtune and item.startswith("-mtune"))] if safe else CUSTOM_CFLAGS
     custom_ldflgs = [item for item in CUSTOM_LDFLAGS if "exclude-libs" not in item] if not exclude else CUSTOM_LDFLAGS
     cflags = ([] if overwrite else CFLAGS_OLD.split(" ")) + custom_cflags + cflags
-    cxxflags = ([] if overwrite else CXXFLAGS_OLD.split(" ")) + CUSTOM_CXXFLAGS + cxxflags
+    cxxflags = ([] if overwrite else CXXFLAGS_OLD.split(" ")) + custom_cflags + cxxflags
     ldflags = ([] if overwrite else LDFLAGS_OLD.split(" ")) + custom_ldflgs + ldflags
     if shutil.which("lld") and clang and lld:
         ldflags.append("-fuse-ld=lld")
@@ -971,6 +995,33 @@ def build_generic_package(package, clang, safe=False):
     uvcompat.run(["uv", "-q", "pip", "uninstall", "pip"], check=True)
 
 
+def build_av_libs(clang):
+    """Build x265 and libxcb and replace the ones bundled with av"""
+    if sys.platform != "linux":
+        return
+    fprint("Building av libraries with custom compiler args")
+    if not check_venv_file_size("av.libs", "libxcb", 500000):
+        iprint("x265 and libxcb are already built locally")
+        return
+    setup_compiler(clang, safe=True)
+    from tools.build_av_libs import build_libxcb, build_x265, replace_av_libs
+    lib_paths = []
+    for name, build in (("x265", build_x265), ("libxcb", build_libxcb)):
+        try:
+            result = build("build")
+            lib_paths.extend(result if isinstance(result, list) else [result])
+        except Exception as e:
+            iprint(f"Error building {name}: {e}", color=RED)
+    try:
+        libs_dirs = glob.glob(".venv/lib/python*/site-packages/av.libs")
+        for libs_dir in libs_dirs:
+            mismatch = replace_av_libs(libs_dir, lib_paths)
+            if mismatch:
+                iprint(f"Version mismatch for: {mismatch}, keeping original", color=RED)
+    except Exception as e:
+        iprint(f"Error replacing av libraries: {e}", color=RED)
+
+
 def build_numpy_lite(clang):
     """Build numpy without openblass to reduce final binary size"""
     if sys.platform != "linux":
@@ -982,7 +1033,7 @@ def build_numpy_lite(clang):
         "import numpy; print(int(numpy.__config__.show_config('dicts')['Build Dependencies']['blas'].get('found', False)))",
     ]   # check if numpy without blas is not already installed
     value = uvcompat.run(check_openblas_cmd, capture_output=True, text=True, check=False).stdout.strip()
-    if not value or not int(value):
+    if value == "0":
         iprint("Numpy-lite (no openblas) is already built locally")
         return
     setup_compiler(clang)
@@ -993,10 +1044,12 @@ def build_numpy_lite(clang):
         run_pip_build_command([
             python, "-m", "pip", "install", "numpy",
             "--no-cache-dir",
-            "--no-binary=:all:",
+            "--no-binary=numpy",
             "--config-settings=setup-args=-Dblas=none",
             "--config-settings=setup-args=-Dlapack=none",
             "--config-settings=setup-args=-Dallow-noblas=true",
+            "" if NUMPY_SIMD else "--config-settings=setup-args=-Dcpu-dispatch=none",
+            "--config-settings=setup-args=-Db_lto=true",
         ])
     except subprocess.CalledProcessError as e:   # fallback
         print(e)
@@ -1006,6 +1059,7 @@ def build_numpy_lite(clang):
     if value and int(value):
         iprint("Verification failed: numpy after building is still linked to openblas!", color=RED)
     uvcompat.run(["uv", "-q", "pip", "uninstall", "pip"], check=True, capture_output=True)
+    iprint("Numpy-lite built successfully")
 
 
 def build_rnnoise(clang):
@@ -1029,7 +1083,7 @@ def build_rnnoise(clang):
         iprint(f"Error building RNNoise: {e}")
         return
     if lib_path and os.path.exists(lib_path):
-        shutil.copy2(lib_path, os.path.join("donacord", os.path.basename(lib_path)))
+        shutil.copy2(lib_path, os.path.join("donacord", "librnnoise" + os.path.splitext(lib_path)[1]))
     else:
         iprint("Failed building RNNoise")
 
@@ -1054,7 +1108,7 @@ def build_libopus(clang):
         iprint(f"Error building libopus: {e}")
         return
     if lib_path and os.path.exists(lib_path):
-        shutil.copy2(lib_path, os.path.join("donacord", os.path.basename(lib_path)))
+        shutil.copy2(lib_path, os.path.join("donacord", "libopus" + os.path.splitext(lib_path)[1]))
     else:
         iprint("Failed building libopus")
 
@@ -1191,9 +1245,10 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
                 else:
                     fprint("Building pycryptodome with custom compiler args")
                     iprint("PyNaCl is already built locally")
+            build_av_libs(clang)
+            patch_soundcard()
         if level in ("FULL", "MEDIUM"):
             build_libopus(clang)
-        patch_soundcard()
     static_python = False   # might be useful with custom python build
     if sys.platform == "win32":
         generate_ico("tools/icons/donacord.png")
@@ -1228,7 +1283,7 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
     # options
     options = []
     if level == "FULL":
-        hidden_imports += ["av.sidedata.encparams", "av.utils", "av._cyutil"]
+        hidden_imports += ["av.subtitles", "av.sidedata", "av.filter"]
     if level not in ("MINI", "MICRO"):
         package_data += ["soundcard"]
     if windowed:
@@ -1459,7 +1514,8 @@ if __name__ == "__main__":
 
     if not os.environ.get("FIRST_RUN"):
         if not args.run:
-            print_env_info()
+            commit = print_env_info()
+            set_git_commit(commit)
         os.environ["FIRST_RUN"] = get_nice_python_version()
     elif os.environ["FIRST_RUN"] != get_nice_python_version() and not args.run:
         fprint(f"Switched to Python {get_nice_python_version()}")
@@ -1538,5 +1594,6 @@ if __name__ == "__main__":
             build_with_pyinstaller(args.level, args.onedir)
 
     enable_extensions(enable=True, silent=True)
+    set_git_commit("")
 
     sys.exit(0)

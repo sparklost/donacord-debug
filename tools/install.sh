@@ -11,6 +11,7 @@ set -e
 
 REPO_OWNER="sparklost"
 APP_NAME="donacord"
+NIGHTLY_REPO="donacord/donacord-nightly"
 VERSION="1.6.1"
 VALID_NAMES=("donacord" "donacord-micro" "donacord-mini" "donacord-lite" "donacord-medium" "donacord-full" "donacord-gui")
 APP_ID="com.${REPO_OWNER}.${APP_NAME}"
@@ -26,6 +27,7 @@ NC=$'\033[0m'
 
 ACTION=""
 METHOD=""
+NIGHTLY=false
 MODE=""
 TARGET_VERSION="latest"
 GIT_REF=""
@@ -58,6 +60,7 @@ ${BLUE}Action:${NC}
 
 ${BLUE}What to install:${NC}
   --binary               download official prebuilt binary (default)
+  --nightly              download latest nightly binary
   --source               build from source (slow)
   --mode, --level LEVEL  full | medium | lite | mini | micro | gui
   --version VERSION      release to download (default: latest)
@@ -110,6 +113,7 @@ while [[ $# -gt 0 ]]; do
         --update) ACTION=1 ;;
         --uninstall) ACTION=3 ;;
         --binary) METHOD=1 ;;
+        --nightly) METHOD=1; NIGHTLY=true ;;
         --source) METHOD=2 ;;
         --installed-path) INSTALLED_PATH="$2"; shift ;;
         --mode|--level) MODE="$(echo "$2" | tr '[:lower:]' '[:upper:]')"; shift ;;
@@ -302,10 +306,12 @@ if [[ -z "$METHOD" ]]; then
     echo "${CYAN}==>${NC} How do you want to get $APP_NAME?"
     echo -e "  ${CYAN}1)${NC} Download a prebuilt binary (fast, less customizable/flexible)"
     echo -e "  ${CYAN}2)${NC} Build latest from source (slow, latest updates, needs build tools)"
+    echo -e "  ${CYAN}3)${NC} Download a nightly binary (latest updates and bugfixes, unlikely to be unstable)"
     echo -en "Choice [${CYAN}1${NC}] (q to quit): "
     read METHOD
     METHOD=${METHOD:-1}
     [[ "$METHOD" =~ ^[qQ]$ ]] && exit 0
+    [[ "$METHOD" == "3" ]] && { METHOD=1; NIGHTLY=true; }
 fi
 
 
@@ -521,8 +527,10 @@ if [[ "$METHOD" == "1" ]]; then
         exit 1
     fi
 
+    DOWNLOAD_REPO="$REPO_OWNER/$APP_NAME"
+    [[ "$NIGHTLY" == true ]] && { DOWNLOAD_REPO="$NIGHTLY_REPO"; LATEST_VERSION=""; }
     if [[ "$TARGET_VERSION" == "latest" ]]; then
-        [[ -z "$LATEST_VERSION" ]] && LATEST_VERSION=$(curl -s "https://api.github.com/repos/$REPO_OWNER/$APP_NAME/releases/latest" | grep '"tag_name":' | sed -E 's/.*"v?([^"]+)".*/\1/')
+        [[ -z "$LATEST_VERSION" ]] && LATEST_VERSION=$(curl -s "https://api.github.com/repos/$DOWNLOAD_REPO/releases/latest" | grep '"tag_name":' | sed -E 's/.*"v?([^"]+)".*/\1/')
         VERSION="$LATEST_VERSION"
     else
         VERSION="$TARGET_VERSION"
@@ -534,7 +542,7 @@ if [[ "$METHOD" == "1" ]]; then
     fi
 
     ARCHIVE_NAME="${TARGET_BIN_NAME}-${VERSION}-${PLATFORM}.${EXT}"
-    DOWNLOAD_URL="https://github.com/$REPO_OWNER/$APP_NAME/releases/download/${VERSION}/${ARCHIVE_NAME}"
+    DOWNLOAD_URL="https://github.com/$DOWNLOAD_REPO/releases/download/${VERSION}/${ARCHIVE_NAME}"
     echo "Downloading $DOWNLOAD_URL..."
     if command -v curl &>/dev/null; then
         curl -LO "$DOWNLOAD_URL"

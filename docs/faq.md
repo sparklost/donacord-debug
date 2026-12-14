@@ -41,6 +41,13 @@ Recommended terminal size for proper viewing is minimum 120 columns and 32 rows,
 ### Running multiple donacord instances
 To run multiple donacord instances at the same time, while keeping them completely separated, run donacord with `DONACORD_APP_NAME` environment variable set to something else. This will change "donacord" everywhere: in config and cache paths, notifications, keyring...
 
+### Nightly releases
+Releases are automatically built from main branch every day at 00:00 UTC (with github delays).  
+If there were no commits in past 24h, release will be skipped.  
+Only latest 5 releases are kept, everything older is deleted.  
+These releases are more of a nightly-rolling hybrid. This means its very safe to use nightly builds.  
+They contain latest bleeding-edge features, which are usually very stable and also many bugfixes from last "stable" release.  
+
 ### No emoji
 If emoji are drawn as empty box or similar, it means emoji font is not installed, its misconfigured in terminal config, or emoji are not supported by this terminal.
 If case emoji cant be configured, enable `emoji_as_text` in donacord `config.ini`.
