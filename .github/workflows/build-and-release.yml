@@ -570,5 +570,4 @@ jobs:
           draft: true
           prerelease: ${{ contains(steps.extract_version.outputs.version, 'dev') }}
           files: dist/*
-          body: |
-            **Full Changelog**: https://github.com/${{ github.repository }}/compare/${{ steps.extract_version.outputs.previous }}...${{ steps.extract_version.outputs.version }}
+          generate_release_notes: true
