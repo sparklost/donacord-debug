@@ -31,6 +31,8 @@ DONAFLUX_URL = "https://github.com/sparklost/donaflux"
 RELEASES_URL = "https://github.com/sparklost/donacord/releases"
 INSTALL_CMD = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/sparklost/donacord/main/tools/install.sh)"'
 DISCORD_URL = "https://discord.gg/judQSxw5K2"
+FLUXER_URL = "https://fluxer.gg/FcwnOUZZ"
+SPACEBAR_URL = "https://sbar.fyi/i/L6cqcU?instance=https%3A%2F%2Fspacebar.chat"
 BUG_URL = "https://github.com/sparklost/donacord/issues"
 NIGHTLY_URL = "https://github.com/donacord/donacord-nightly/releases"
 RPC_URL = "https://github.com/sparklost/donacord-rpc"
@@ -56,7 +58,9 @@ HOME_MD = f"""Hi! I don't know how to make websites. I only know how to make TUI
 
 - [Source Code]({REPO_URL})
 - [Report a Bug]({BUG_URL})
-- [Join the Official Discord]({DISCORD_URL})
+- [Join the Official Discord server]({DISCORD_URL})
+- [Join the Official FLuxer server]({FLUXER_URL})
+- [Join the Official Spacebar server]({SPACEBAR_URL})
 - [Donacord-RPC]({RPC_URL}) — Miniature RPC-only client
 
 ### Support the Project

@@ -242,18 +242,21 @@ def save_secret(profiles):
                 "Persist": win32cred.CRED_PERSIST_LOCAL_MACHINE,
             }, 0)
         except pywintypes.error as e:
-            sys.exit(e)
+            logger.error(f"win32cred error: {e}")
 
 
     elif sys.platform == "darwin":
-        subprocess.run([
-            "security", "add-generic-password",
-            "-s", APP_NAME,
-            "-a", "profiles",
-            "-w", profiles,
-            "-U",
-            ], check=True,
-        )
+        try:
+            subprocess.run([
+                "security", "add-generic-password",
+                "-s", APP_NAME,
+                "-a", "profiles",
+                "-w", profiles,
+                "-U",
+                ], check=True,
+            )
+        except subprocess.CalledProcessError as e:
+            logger.error(f"add-generic-password error: {e}")
 
 
 def remove_secret():
@@ -961,7 +964,10 @@ def text_prompt(screen, description_text, prompts, init=None, mask=None, prompt_
     screen.clear()
     screen.bkgd(" ", curses.color_pair(1))
     description_text = "\n".join((" " * 2) + line.lstrip(" ") for line in description_text.split("\n"))
-    screen.addstr(1, 0, description_text, curses.color_pair(1))
+    try:
+        screen.addstr(1, 0, description_text, curses.color_pair(1))
+    except curses.error:
+        pass
     if bordered:
         draw_border(screen, 1)
 

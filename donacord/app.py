@@ -1355,6 +1355,8 @@ class Donacord:
         # update
         self.current_channels = current_channels
         self.current_channel = current_channel
+        if "type" not in self.current_channel:   # safety
+            self.current_channel["type"] = None
         if this_guild:
             self.current_guild_properties = {
                 "owned": this_guild["owned"],
@@ -8721,7 +8723,7 @@ class Donacord:
             self.update_extra_line("You don't have permission to connect to this voice channel", color=19)
             return
         this_voice_states = self.gateway.get_voice_states().get(self.current_channel["id"], {})
-        user_limit = self.current_channel["user_limit"]
+        user_limit = self.current_channel.get("user_limit")
         if this_voice_states and user_limit and this_voice_states[0] >= user_limit:   # check if full
             self.show_guild_start_call_ui(update=False)
             self.update_extra_line("This voice channel is currently full")

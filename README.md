@@ -122,7 +122,7 @@ Donacord is source-available licensed, and thus not open source, more details [h
 - Pre-built binaries are available in releases  
     Binaries are built on Ubuntu-like distro with `--custom-python --nuitka` build script options with clang, meaning they are maximally optimized.
 - Nightly releases  
-    Available [here](https://github.com/donacord/donacord-nightly/releases). Nightly releases are more recent, usually much more stable, with new feature, but also bleeding-edge. 
+    Available [here](https://github.com/donacord/donacord-nightly/releases). Nightly releases are more recent, usually much more stable, with new feature, but also bleeding-edge.
 - Arch Linux (AUR):
     - `yay -S donacord-installer` - same install script as explained above
     - `yay -S donacord` - full version with media and video stream support, larger executable

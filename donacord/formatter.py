@@ -683,7 +683,7 @@ def replace_roles(text, roles_ids, *ranges_lists):
                 new_text = f"@{role["name"]}"
                 break
         else:
-            new_text = match.group(0)
+            new_text = "@unknown-role"
         result.append(new_text)
 
         new_start = start + offset
@@ -754,6 +754,7 @@ def replace_channels(text, current_channels, guilds, *ranges_lists):
         else:
             guild_id, channel_id = parts[0], parts[1]
 
+        new_text = "#unknown"
         if guild_id:
             for guild in guilds:
                 if guild["guild_id"] == guild_id:
@@ -762,15 +763,11 @@ def replace_channels(text, current_channels, guilds, *ranges_lists):
                             new_text = f"{guild["name"]} > #{channel["name"]}"
                             break
                     break
-            else:
-                new_text = "#unknown"
         else:
             for channel in current_channels:
                 if channel["id"] == channel_id:
                     new_text = "#" + channel["name"]
                     break
-            else:
-                new_text = "#unknown"
         result.append(new_text)
 
         new_start = start + offset

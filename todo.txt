@@ -1,5 +1,32 @@
+Fix crash with weird channels
+Fix crash with color palette
+Fix crash with unknown channel in message
+Fix crash with profile manager
+Remove contributors from release
+Add unknown role to messages
+Keep note that message is system mesage
+Re-release 1.6.1
+
+Promote
+    request merge endcord on aur
+    update on arch wiki
+    post donaflux on reddit
+    update on https://github.com/Discord-Client-Encyclopedia-Management/Discord3rdparties
+    update on https://github.com/rothgar/awesome-tuis
+    request addition to spacebar client list
+
+donacord-server-bot
+    update docbot cache
+    make beako bot act more like beako (reject commands and request "please")
+    send random message as reply
+    adjust chat bot prompt
+    add affection
+    welcome channel?
+donacord-docbot
+    send message if taking too long to generate db
+
 CORE EASY:
-Fix article message content is altered
+Move repo and extensions to organization ???
 Add inbox
 Add scheduled messages
 Add reminders

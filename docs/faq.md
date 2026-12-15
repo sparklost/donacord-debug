@@ -138,9 +138,11 @@ Live log can be accessed with `show_log`.
 Anonymized data that might help in debugging is saved in `Debug` directory (generated only in debug mode), see [Configuration](#configuration) for path. It is never automatically uploaded.
 All channel and server names, topics, descriptions are replaced. All channel and server IDs are added to random number and hashed, so they are irreversible changed, and will be different on each run.
 
-### Support
-Open an issue in [issue tracker](https://github.com/sparklost/donacord/issues).
-Or, if you don't have a github account, want more interactive support, to share a theme or have a question: [Donacord Discord Server](https://discord.gg/judQSxw5K2).
+### Community
+If you want more interactive support, documentation bot, to share a theme or have a question, or just want to chat, join one of these servers:
+- [Donacord Discord Server](https://discord.gg/judQSxw5K2).
+- [Donaflux Fluxer Server](https://fluxer.gg/FcwnOUZZ).
+- [Donacord Spacebar Server](https://sbar.fyi/i/L6cqcU?instance=https%3A%2F%2Fspacebar.chat).
 
 ### Creating and maintaining package for Linux distribution
 Because donacord build script requires network access in order to install dependencies, it is impossible to use it to build donacord packages for many distributions/repositories, because they require build-time network isolation.

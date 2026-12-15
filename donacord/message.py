@@ -713,6 +713,7 @@ def prepare_special_message_types(message):
     else:
         return message
     message["content"] = content
+    message["system"] = True
     return message
 
 

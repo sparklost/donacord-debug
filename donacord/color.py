@@ -208,12 +208,13 @@ def color_palette_tui(screen, config):
     """Show all available colors and their codes, wait for input, then exit"""
     curses.use_default_colors()
     curses.curs_set(0)
+    curses.init_pair(0, -1, -1)
     corners = None if config["compact"] else config["border_corners"]
     if corners:
         draw_border(screen, corners, 0)
     draw_bg = False
     while True:
-        for i in range(1, curses.COLORS):
+        for i in range(1, min(curses.COLORS, curses.COLOR_PAIRS-1)):
             if draw_bg:
                 curses.init_pair(i, 232, i)
             else:

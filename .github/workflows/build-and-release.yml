@@ -53,7 +53,7 @@ on:
         type: boolean
         default: true
       use_cache:
-        description: 'Use Nuitka and Python cache'
+        description: 'Use GitHub cache'
         type: boolean
         default: false
 
@@ -548,10 +548,14 @@ jobs:
 
       - name: Extract version from tag/branch
         id: extract_version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=${GITHUB_REF#refs/tags/}
           version=${version#refs/heads/}
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name || true)
           echo "version=$version" >> $GITHUB_OUTPUT
+          echo "previous=$previous" >> $GITHUB_OUTPUT
 
       - name: Generate release attestation
         uses: actions/attest-build-provenance@v4
@@ -566,4 +570,5 @@ jobs:
           draft: true
           prerelease: ${{ contains(steps.extract_version.outputs.version, 'dev') }}
           files: dist/*
-          generate_release_notes: true
+          body: |
+            **Full Changelog**: https://github.com/${{ github.repository }}/compare/${{ steps.extract_version.outputs.previous }}...${{ steps.extract_version.outputs.version }}

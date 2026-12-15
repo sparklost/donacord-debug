@@ -1207,6 +1207,7 @@ def build_with_pyinstaller(level, onedir, print_cmd=False):
         print(" ".join(cmd))
         sys.exit(0)
     fprint("Starting pyinstaller")
+    iprint(f"Used pyinstaller options: {cmd[5:]}")
     try:
         uvcompat.run(cmd, check=True)
     except subprocess.CalledProcessError as e:
